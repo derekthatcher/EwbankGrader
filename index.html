@@ -429,7 +429,7 @@
 
         // adjustment - if easier start than next bit, do little adjustment.
         if (start < end) {
-          ans += easierStart[rest]*(end - start);
+          ans += easierStart[rest] * (end - start);
           console.log(easierStart[rest]);
         }
         if (ans < start) {
@@ -759,10 +759,17 @@
           localStorage.setItem("ewbankClimbList", JSON.stringify(ewbankClimbList)); // Update local storage
           updateClimbList(); // Re-render the list
         });
+
+        // --- CREATE WRAPPER DIV FOR TEXT & DELETE BUTTON ---
+        let climbDetailsWrapper = document.createElement("div");
+        climbDetailsWrapper.className = "climb-details";
+        climbDetailsWrapper.appendChild(climbText);
+        climbDetailsWrapper.appendChild(deleteButton);
+
         listItem.appendChild(copyButton);
         listItem.appendChild(nameInput);
-        listItem.appendChild(climbText);
-        listItem.appendChild(deleteButton);
+        listItem.appendChild(climbDetailsWrapper);
+
         climbListUL.appendChild(listItem);
 
         // Add the listener for tab out (blur event)
