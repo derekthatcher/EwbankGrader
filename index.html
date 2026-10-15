@@ -52,15 +52,12 @@
       min-height: 80vh;
       display: flex;
       flex-wrap: wrap;
-      /* Important for mobile responsiveness */
     }
 
     .column {
       flex: 1;
-      /* Equal width columns by default */
       padding: 50px;
       box-sizing: border-box;
-      /* Include padding in width calculations */
     }
 
     .error {
@@ -127,7 +124,6 @@
 
     #calibration.show {
       max-height: 800px;
-      /* Or any large number */
     }
 
     .collapsible {
@@ -151,7 +147,7 @@
       margin: 30px auto 100px auto;
     }
 
-    /* Mobile Styles (adjust breakpoint as needed) */
+    /* Mobile Styles */
     @media (max-width: 1000px) {
       .column {
         flex: 1 0 100%;
@@ -760,7 +756,6 @@
           updateClimbList(); // Re-render the list
         });
 
-        // --- CREATE WRAPPER DIV FOR TEXT & DELETE BUTTON ---
         let climbDetailsWrapper = document.createElement("div");
         climbDetailsWrapper.className = "climb-details";
         climbDetailsWrapper.appendChild(climbText);
