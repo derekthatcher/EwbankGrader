@@ -78,7 +78,7 @@
       "notes": "Default benchmark with custom sliders [2..3]"
     },
     {
-      "name": "Bolt No Chaser 27",
+      "name": "Bolt Chaser 27",
       "category": "Benchmarks",
       "climbString": "24 B 22 M 24",
       "sliderG": 1.75,
@@ -97,6 +97,17 @@
       "expectStatus": "ok",
       "expectedGrade": 30.16,
       "expectedLabel": "30",
+      "notes": "Default benchmark"
+    },
+        {
+      "name": "Buddies 21",
+      "category": "Benchmarks",
+      "climbString": "17 G 15 G V0.5",
+      "sliderG": 1.5,
+      "sliderN": 2.4,
+      "expectStatus": "ok",
+      "expectedGrade": 21.02,
+      "expectedLabel": "21",
       "notes": "Default benchmark"
     },
     {
