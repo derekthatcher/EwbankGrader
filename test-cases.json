@@ -18,7 +18,7 @@
       "sliderG": 1.75,
       "sliderN": 2.5,
       "expectStatus": "ok",
-      "expectedGrade": 33.19,
+      "expectedGrade": 33.12,
       "expectedLabel": "33",
       "notes": "Default benchmark (Buoux 8c)"
     },
@@ -29,7 +29,7 @@
       "sliderG": 1.75,
       "sliderN": 2.5,
       "expectStatus": "ok",
-      "expectedGrade": 31.49,
+      "expectedGrade": 31.53,
       "expectedLabel": "31/32",
       "notes": "Default benchmark"
     },
@@ -40,8 +40,8 @@
       "sliderG": 1.75,
       "sliderN": 2.5,
       "expectStatus": "ok",
-      "expectedGrade": 33.22,
-      "expectedLabel": "33.hard",
+      "expectedGrade": 32.88,
+      "expectedLabel": "33",
       "notes": "Default benchmark"
     },
     {
@@ -106,7 +106,7 @@
       "sliderG": 1.5,
       "sliderN": 2.4,
       "expectStatus": "ok",
-      "expectedGrade": 21.02,
+      "expectedGrade": 21.03,
       "expectedLabel": "21",
       "notes": "Default benchmark"
     },
@@ -263,7 +263,7 @@
       "category": "Context-Aware Boulder Boost",
       "climbString": "28 G V8",
       "expectStatus": "ok",
-      "expectedGrade": 30.91,
+      "expectedGrade": 30.92,
       "expectedLabel": "31",
       "notes": "Good rest zeros boulder boost, leaving normal route fatigue"
     },
@@ -272,7 +272,7 @@
       "category": "Context-Aware Boulder Boost",
       "climbString": "28 G 30",
       "expectStatus": "ok",
-      "expectedGrade": 30.91,
+      "expectedGrade": 30.92,
       "expectedLabel": "31",
       "notes": "Matches 28 G V8 exactly"
     },
@@ -359,8 +359,8 @@
       "category": "Rest & Calibration",
       "climbString": "20 N 27.99",
       "expectStatus": "ok",
-      "expectedGrade": 28.39,
-      "expectedLabel": "28.hard"
+      "expectedGrade": 27.99,
+      "expectedLabel": "28"
     },
     {
       "name": "Exact 8-grade cutoff (returns harder end)",

@@ -571,7 +571,7 @@
         let ans = Math.round((a * x * x + b * x + c + restValue) * 100) / 100;
 
         if (s < e) {
-          ans += EASIER_START[rest] * (e - s);
+          ans += 2 * EASIER_START[rest] * x * (1 - x / 8);
         }
 
         return Math.max(ans, s, e);
