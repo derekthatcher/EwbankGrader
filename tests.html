@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Ewbank Grader — Test Runner</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="32x32">
+  <style>
+    @import url('https://fonts.googleapis.com/css?family=Barlow|Barlow+Semi+Condensed&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 32px 64px;
+      font-family: 'Barlow', sans-serif;
+      color: #111827;
+      background-color: #fafafa;
+      line-height: 1.45;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Rubik', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 1.75rem;
+    }
+
+    h2 {
+      margin: 28px 0 10px;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .category-count {
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.85rem;
+      font-weight: normal;
+      text-transform: none;
+      color: #4b5563;
+    }
+
+    .back-link {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .pill.pass {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .pill.fail {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button,
+    select,
+    .file-label {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    button:hover,
+    .file-label:hover {
+      background: #f3f4f6;
+    }
+
+    button.active {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .file-label input {
+      display: none;
+    }
+
+    #statusBanner {
+      display: none;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    #statusBanner.show {
+      display: block;
+    }
+
+    #sourceInfo {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f9fafb;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 0.82rem;
+      color: #374151;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.is-fail {
+      background: #fef2f2;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    .badge.pass {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.fail {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .test-name {
+      font-weight: 600;
+    }
+
+    .test-notes {
+      font-size: 0.82rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      background: #f3f4f6;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .sliders {
+      display: block;
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .open-link {
+      color: #1d4ed8;
+      text-decoration: none;
+      white-space: nowrap;
+      font-size: 0.86rem;
+    }
+
+    .open-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-state {
+      padding: 24px;
+      text-align: center;
+      color: #6b7280;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Ewbank Grader Test Suite</h1>
+      <div id="sourceInfo">Loading grader and test-cases.json...</div>
+    </div>
+    <a class="back-link" href="index.html">&larr; Back to Ewbank Grader</a>
+  </header>
+
+  <div id="statusBanner" role="alert"></div>
+
+  <div class="toolbar">
+    <div class="summary">
+      <span class="pill" id="totalPill">Total: 0</span>
+      <span class="pill pass" id="passPill">Passed: 0</span>
+      <span class="pill fail" id="failPill">Failed: 0</span>
+    </div>
+    <div class="controls">
+      <button type="button" id="filterAll" class="active">All</button>
+      <button type="button" id="filterFailed">Failed only</button>
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="ALL">All categories</option>
+      </select>
+      <button type="button" id="rerunBtn">Re-run tests</button>
+      <label class="file-label">
+        Load custom JSON
+        <input type="file" id="customJsonInput" accept=".json,application/json">
+      </label>
+    </div>
+  </div>
+
+  <main id="resultsContainer"></main>
+
+  <iframe id="graderFrame" src="index.html" style="display:none" title="Ewbank Grader Engine"></iframe>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const graderFrame = document.getElementById("graderFrame");
+      const statusBanner = document.getElementById("statusBanner");
+      const sourceInfo = document.getElementById("sourceInfo");
+      const totalPill = document.getElementById("totalPill");
+      const passPill = document.getElementById("passPill");
+      const failPill = document.getElementById("failPill");
+      const filterAllBtn = document.getElementById("filterAll");
+      const filterFailedBtn = document.getElementById("filterFailed");
+      const categoryFilter = document.getElementById("categoryFilter");
+      const rerunBtn = document.getElementById("rerunBtn");
+      const customJsonInput = document.getElementById("customJsonInput");
+      const resultsContainer = document.getElementById("resultsContainer");
+
+      let currentFilterMode = "all"; // "all" | "failed"
+      let currentCategory = "ALL";
+      let lastResults = [];
+      let customLoadedData = null;
+      let customFileName = "";
+
+      function showBanner(msg) {
+        statusBanner.textContent = msg;
+        statusBanner.classList.add("show");
+      }
+
+      function hideBanner() {
+        statusBanner.textContent = "";
+        statusBanner.classList.remove("show");
+      }
+
+      function getGraderApi() {
+        try {
+          if (graderFrame && graderFrame.contentWindow && graderFrame.contentWindow.EwbankGrader) {
+            return graderFrame.contentWindow.EwbankGrader;
+          }
+        } catch (_err) {
+          return null;
+        }
+        return null;
+      }
+
+      function waitForGraderApi() {
+        const existing = getGraderApi();
+        if (existing) {
+          return Promise.resolve(existing);
+        }
+        return new Promise(function (resolve, reject) {
+          let settled = false;
+          const finish = function () {
+            if (settled) return;
+            const api = getGraderApi();
+            if (api) {
+              settled = true;
+              resolve(api);
+            } else {
+              settled = true;
+              reject(new Error("Could not access EwbankGrader inside index.html iframe."));
+            }
+          };
+          graderFrame.addEventListener("load", finish, { once: true });
+          setTimeout(function () {
+            if (!settled) {
+              finish();
+            }
+          }, 3000);
+        });
+      }
+
+      function runJsonCase(api, testCase) {
+        const sliderN = testCase.sliderN !== undefined ? Number(testCase.sliderN) : api.DEFAULT_SLIDER_N;
+        const sliderG = testCase.sliderG !== undefined ? Number(testCase.sliderG) : api.DEFAULT_SLIDER_G;
+        const tolerance = testCase.tolerance !== undefined ? Number(testCase.tolerance) : 0.01;
+        const expectStatus = testCase.expectStatus || "ok";
+
+        const parsed = api.parseClimbString(testCase.climbString);
+
+        if (expectStatus !== "ok") {
+          const passed = parsed.status === expectStatus;
+          return {
+            name: testCase.name,
+            category: testCase.category || "Uncategorized",
+            climbString: testCase.climbString,
+            sliderN: sliderN,
+            sliderG: sliderG,
+            notes: testCase.notes || "",
+            passed: passed,
+            expectedText: "status: " + expectStatus,
+            actualText: "status: " + parsed.status + (parsed.message ? " (" + parsed.message + ")" : ""),
+            diffText: "—",
+            openUrl: null
+          };
+        }
+
+        if (parsed.status !== "ok") {
+          return {
+            name: testCase.name,
+            category: testCase.category || "Uncategorized",
+            climbString: testCase.climbString,
+            sliderN: sliderN,
+            sliderG: sliderG,
+            notes: testCase.notes || "",
+            passed: false,
+            expectedText: (testCase.expectedLabel ? testCase.expectedLabel + " (" : "(") + Number(testCase.expectedGrade).toFixed(2) + ")",
+            actualText: "status: " + parsed.status + (parsed.message ? " (" + parsed.message + ")" : ""),
+            diffText: "—",
+            openUrl: null
+          };
+        }
+
+        const raw = api.solveTokens(parsed.tokens, sliderN, sliderG);
+        if (!Number.isFinite(raw)) {
+          return {
+            name: testCase.name,
+            category: testCase.category || "Uncategorized",
+            climbString: testCase.climbString,
+            sliderN: sliderN,
+            sliderG: sliderG,
+            notes: testCase.notes || "",
+            passed: false,
+            expectedText: (testCase.expectedLabel ? testCase.expectedLabel + " (" : "(") + Number(testCase.expectedGrade).toFixed(2) + ")",
+            actualText: "NaN",
+            diffText: "—",
+            openUrl: null
+          };
+        }
+
+        const actualGrade = Math.round(raw * 100) / 100;
+        const actualLabel = api.translateGradeValue(actualGrade);
+        const expectedGrade = Number(testCase.expectedGrade);
+        const diff = actualGrade - expectedGrade;
+        const gradeMatches = Math.abs(diff) <= tolerance + 1e-9;
+        const labelMatches = testCase.expectedLabel === undefined || actualLabel === testCase.expectedLabel;
+        const passed = gradeMatches && labelMatches;
+
+        const encoded = api.encodeShareData(String(testCase.climbString).trim());
+        let openUrl = "index.html?data=" + encoded;
+        if (sliderN !== api.DEFAULT_SLIDER_N || sliderG !== api.DEFAULT_SLIDER_G) {
+          openUrl += "&sliderN=" + encodeURIComponent(sliderN) + "&sliderG=" + encodeURIComponent(sliderG);
+        }
+
+        return {
+          name: testCase.name,
+          category: testCase.category || "Uncategorized",
+          climbString: testCase.climbString,
+          sliderN: sliderN,
+          sliderG: sliderG,
+          notes: testCase.notes || "",
+          passed: passed,
+          expectedText: (testCase.expectedLabel ? testCase.expectedLabel + " " : "") + "(" + expectedGrade.toFixed(2) + ")",
+          actualText: actualLabel + " (" + actualGrade.toFixed(2) + ")",
+          diffText: (diff >= 0 ? "+" : "") + diff.toFixed(2),
+          openUrl: openUrl
+        };
+      }
+
+      function runBuiltinSanityChecks(api) {
+        const checks = [];
+
+        // 1. V0-V20 monotonicity in 0.25 steps
+        let monoPass = true;
+        let monoDetail = "Strictly increasing across 81 steps (V0..V20)";
+        let prev = -Infinity;
+        for (let v = 0; v <= api.MAX_V_GRADE; v += 0.25) {
+          const parsed = api.parseClimbString("V" + v);
+          if (parsed.status !== "ok") {
+            monoPass = false;
+            monoDetail = "Failed to parse V" + v;
+            break;
+          }
+          const val = api.solveTokens(parsed.tokens);
+          if (!Number.isFinite(val) || val <= prev) {
+            monoPass = false;
+            monoDetail = "Non-monotonic at V" + v + " (" + val + " <= " + prev + ")";
+            break;
+          }
+          prev = val;
+        }
+        checks.push({
+          name: "V0–V20 Monotonicity (0.25 increments)",
+          category: "Built-in Sanity Checks",
+          climbString: "V0 .. V20 (step 0.25)",
+          sliderN: api.DEFAULT_SLIDER_N,
+          sliderG: api.DEFAULT_SLIDER_G,
+          notes: "Verifies convertVgrade has no dips or asymptote inversions",
+          passed: monoPass,
+          expectedText: "Strictly increasing",
+          actualText: monoDetail,
+          diffText: "—",
+          openUrl: null
+        });
+
+        // 2. Share URL encode/decode round-trip (ASCII + UTF-8 + legacy base64)
+        let sharePass = true;
+        let shareDetail = "ASCII, UTF-8, and legacy base64 all round-trip cleanly";
+        try {
+          const samples = ["25 N 25 G V6", "Kaz's Project — V7 N 26"];
+          for (let i = 0; i < samples.length; i++) {
+            const encoded = api.encodeShareData(samples[i]);
+            const paramDecoded = new URLSearchParams("data=" + encoded).get("data");
+            const decoded = api.decodeShareData(paramDecoded);
+            if (decoded !== samples[i]) {
+              sharePass = false;
+              shareDetail = "Mismatch for " + samples[i] + " -> " + decoded;
+              break;
+            }
+          }
+          if (sharePass) {
+            const legacy = api.decodeShareData("IjI1IE4gMjUi");
+            if (legacy !== "25 N 25") {
+              sharePass = false;
+              shareDetail = "Legacy base64 decode mismatch: " + legacy;
+            }
+          }
+        } catch (err) {
+          sharePass = false;
+          shareDetail = err.message;
+        }
+        checks.push({
+          name: "Share URL Encode/Decode Round-Trip",
+          category: "Built-in Sanity Checks",
+          climbString: "encodeShareData / decodeShareData",
+          sliderN: api.DEFAULT_SLIDER_N,
+          sliderG: api.DEFAULT_SLIDER_G,
+          notes: "Checks URL-safe UTF-8 encoding and legacy ?data= compatibility",
+          passed: sharePass,
+          expectedText: "Exact round-trip match",
+          actualText: shareDetail,
+          diffText: "—",
+          openUrl: null
+        });
+
+        // 3. Default benchmarks list consistency
+        const defaults = api.createDefaultBenchmarks();
+        let benchPass = Array.isArray(defaults) && defaults.length === 9;
+        let benchDetail = benchPass ? "9 default benchmarks computed with finite grades" : "Unexpected benchmark count";
+        if (benchPass) {
+          for (let i = 0; i < defaults.length; i++) {
+            if (!Number.isFinite(defaults[i].grade)) {
+              benchPass = false;
+              benchDetail = "Non-finite grade for " + defaults[i].name;
+              break;
+            }
+          }
+        }
+        checks.push({
+          name: "Default Benchmarks Integrity",
+          category: "Built-in Sanity Checks",
+          climbString: "createDefaultBenchmarks()",
+          sliderN: api.DEFAULT_SLIDER_N,
+          sliderG: api.DEFAULT_SLIDER_G,
+          notes: "Confirms index.html's built-in benchmarks evaluate cleanly",
+          passed: benchPass,
+          expectedText: "9 finite benchmarks",
+          actualText: benchDetail,
+          diffText: "—",
+          openUrl: null
+        });
+
+        return checks;
+      }
+
+      function populateCategoryOptions(results) {
+        const categories = [];
+        const seen = new Set();
+        results.forEach(function (r) {
+          if (!seen.has(r.category)) {
+            seen.add(r.category);
+            categories.push(r.category);
+          }
+        });
+        const previous = currentCategory;
+        while (categoryFilter.firstChild) {
+          categoryFilter.removeChild(categoryFilter.firstChild);
+        }
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = "All categories";
+        categoryFilter.appendChild(allOpt);
+
+        categories.forEach(function (cat) {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          categoryFilter.appendChild(opt);
+        });
+
+        currentCategory = seen.has(previous) ? previous : "ALL";
+        categoryFilter.value = currentCategory;
+      }
+
+      function renderResults() {
+        const totalCount = lastResults.length;
+        const passCount = lastResults.filter(function (r) { return r.passed; }).length;
+        const failCount = totalCount - passCount;
+
+        totalPill.textContent = "Total: " + totalCount;
+        passPill.textContent = "Passed: " + passCount;
+        failPill.textContent = "Failed: " + failCount;
+
+        const filtered = lastResults.filter(function (r) {
+          if (currentFilterMode === "failed" && r.passed) return false;
+          if (currentCategory !== "ALL" && r.category !== currentCategory) return false;
+          return true;
+        });
+
+        while (resultsContainer.firstChild) {
+          resultsContainer.removeChild(resultsContainer.firstChild);
+        }
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = currentFilterMode === "failed"
+            ? "No failing tests match the current filter."
+            : "No tests match the current filter.";
+          resultsContainer.appendChild(empty);
+          return;
+        }
+
+        const grouped = new Map();
+        filtered.forEach(function (r) {
+          if (!grouped.has(r.category)) {
+            grouped.set(r.category, []);
+          }
+          grouped.get(r.category).push(r);
+        });
+
+        grouped.forEach(function (items, category) {
+          const catPassed = items.filter(function (x) { return x.passed; }).length;
+          const heading = document.createElement("h2");
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = category;
+          const countSpan = document.createElement("span");
+          countSpan.className = "category-count";
+          countSpan.textContent = catPassed + " / " + items.length + " passed";
+          heading.appendChild(titleSpan);
+          heading.appendChild(countSpan);
+          resultsContainer.appendChild(heading);
+
+          const wrap = document.createElement("div");
+          wrap.className = "table-wrap";
+          const table = document.createElement("table");
+          const thead = document.createElement("thead");
+          const headRow = document.createElement("tr");
+          ["Status", "Name", "Input", "Expected", "Actual", "Diff", ""].forEach(function (col) {
+            const th = document.createElement("th");
+            th.textContent = col;
+            headRow.appendChild(th);
+          });
+          thead.appendChild(headRow);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          items.forEach(function (item) {
+            const tr = document.createElement("tr");
+            if (!item.passed) {
+              tr.className = "is-fail";
+            }
+
+            // Status
+            const tdStatus = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "badge " + (item.passed ? "pass" : "fail");
+            badge.textContent = item.passed ? "PASS" : "FAIL";
+            tdStatus.appendChild(badge);
+            tr.appendChild(tdStatus);
+
+            // Name & notes
+            const tdName = document.createElement("td");
+            const nameDiv = document.createElement("div");
+            nameDiv.className = "test-name";
+            nameDiv.textContent = item.name;
+            tdName.appendChild(nameDiv);
+            if (item.notes) {
+              const notesDiv = document.createElement("div");
+              notesDiv.className = "test-notes";
+              notesDiv.textContent = item.notes;
+              tdName.appendChild(notesDiv);
+            }
+            tr.appendChild(tdName);
+
+            // Input & sliders
+            const tdInput = document.createElement("td");
+            const code = document.createElement("code");
+            code.textContent = item.climbString === "" ? '"" (empty)' : item.climbString;
+            tdInput.appendChild(code);
+            const sliders = document.createElement("span");
+            sliders.className = "sliders";
+            sliders.textContent = "[G=" + item.sliderG + " .. N=" + item.sliderN + "]";
+            tdInput.appendChild(sliders);
+            tr.appendChild(tdInput);
+
+            // Expected
+            const tdExpected = document.createElement("td");
+            tdExpected.textContent = item.expectedText;
+            tr.appendChild(tdExpected);
+
+            // Actual
+            const tdActual = document.createElement("td");
+            tdActual.textContent = item.actualText;
+            tr.appendChild(tdActual);
+
+            // Diff
+            const tdDiff = document.createElement("td");
+            tdDiff.textContent = item.diffText;
+            tr.appendChild(tdDiff);
+
+            // Link
+            const tdLink = document.createElement("td");
+            if (item.openUrl) {
+              const a = document.createElement("a");
+              a.className = "open-link";
+              a.href = item.openUrl;
+              a.textContent = "Open \u2197";
+              a.target = "_blank";
+              a.rel = "noopener";
+              tdLink.appendChild(a);
+            }
+            tr.appendChild(tdLink);
+
+            tbody.appendChild(tr);
+          });
+
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          resultsContainer.appendChild(wrap);
+        });
+      }
+
+      async function loadAndRunTests() {
+        hideBanner();
+        try {
+          const api = await waitForGraderApi();
+          let data;
+          if (customLoadedData) {
+            data = customLoadedData;
+            sourceInfo.textContent = "Running " + (data.cases ? data.cases.length : 0) + " cases from custom file (" + customFileName + ") against live index.html.";
+          } else {
+            const response = await fetch("./test-cases.json", { cache: "no-store" });
+            if (!response.ok) {
+              throw new Error("HTTP " + response.status + " while fetching test-cases.json");
+            }
+            data = await response.json();
+            sourceInfo.textContent = "Running " + (data.cases ? data.cases.length : 0) + " cases from test-cases.json against live index.html.";
+          }
+
+          if (!data || !Array.isArray(data.cases)) {
+            throw new Error("JSON must contain a top-level \"cases\" array.");
+          }
+
+          const jsonResults = data.cases.map(function (c) {
+            return runJsonCase(api, c);
+          });
+          const builtinResults = runBuiltinSanityChecks(api);
+
+          lastResults = jsonResults.concat(builtinResults);
+          populateCategoryOptions(lastResults);
+          renderResults();
+        } catch (err) {
+          sourceInfo.textContent = "Failed to run tests.";
+          const isFileProtocol = window.location && window.location.protocol === "file:";
+          const hint = isFileProtocol
+            ? " Note: Browsers block fetch() and iframe access over file:// URLs. Serve this directory over HTTP (for example: python3 -m http.server 8000)."
+            : "";
+          showBanner("Error running test suite: " + err.message + hint);
+        }
+      }
+
+      filterAllBtn.addEventListener("click", function () {
+        currentFilterMode = "all";
+        filterAllBtn.classList.add("active");
+        filterFailedBtn.classList.remove("active");
+        renderResults();
+      });
+
+      filterFailedBtn.addEventListener("click", function () {
+        currentFilterMode = "failed";
+        filterFailedBtn.classList.add("active");
+        filterAllBtn.classList.remove("active");
+        renderResults();
+      });
+
+      categoryFilter.addEventListener("change", function () {
+        currentCategory = categoryFilter.value;
+        renderResults();
+      });
+
+      rerunBtn.addEventListener("click", function () {
+        customLoadedData = null;
+        customFileName = "";
+        loadAndRunTests();
+      });
+
+      customJsonInput.addEventListener("change", function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            customLoadedData = JSON.parse(String(reader.result));
+            customFileName = file.name;
+            loadAndRunTests();
+          } catch (err) {
+            showBanner("Invalid JSON file (" + file.name + "): " + err.message);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        loadAndRunTests();
+      });
+    })();
+  </script>
+</body>
+
+</html>

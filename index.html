@@ -303,6 +303,9 @@
       const DEFAULT_SLIDER_N = 2.5;
       const DEFAULT_SLIDER_G = 1.75;
       const MAX_V_GRADE = 20;
+      const BOULDER_MAX_BOOST = 0.8;
+      const BOULDER_FULL_GAP = 8;
+      const BOULDER_ZERO_GAP = 12;
       const CANVAS_HEIGHT = 150;
       const BAR_HEIGHT = 40;
       const BAR_Y = 55;
@@ -463,7 +466,7 @@
       /**************************************
         Core Parsing and Grading Functions
       **************************************/
-      function convertVgrade(vGrade, isAtStart) {
+      function convertVgrade(vGrade) {
         const match = /^V(\d+(?:\.\d+)?)$/i.exec(vGrade);
         if (!match) {
           return NaN;
@@ -472,19 +475,9 @@
         if (!Number.isFinite(v) || v < 0 || v > MAX_V_GRADE) {
           return NaN;
         }
-        let grade;
-        if (v === 0) {
-          grade = 13;
-        } else {
-          const L = 24.06241;
-          const C = 5.9;
-          const k = 0.174986;
-          grade = (C - Math.log((L / v) - 1)) / k;
-        }
-        if (!isAtStart) {
-          grade += 0.8;
-        }
-        return grade;
+        // Piecewise-linear conversion (V0..V8: 1.25*v + 20, V8+: v + 22)
+        // Inverse of v = 0.8*e - 16 (20 <= e <= 30) and v = e - 22 (e >= 30).
+        return v >= 8 ? v + 22 : 1.25 * v + 20;
       }
 
       function parseClimbString(inputString) {
@@ -500,7 +493,7 @@
         if (!loneVRegex.test(trimmed) && !climbRegex.test(trimmed)) {
           return {
             status: "error",
-            message: "Enter at least two grades separated by N, B, M, or G (or a single V-grade like V8)."
+            message: "Enter at least two grades separated by N, B, M, or G (or a single V-grade from V0 to V20)."
           };
         }
 
@@ -516,25 +509,25 @@
         for (let i = 0; i < rawTokens.length; i++) {
           const token = rawTokens[i];
           if (i % 2 === 0) {
-            let value;
             if (token.startsWith("V")) {
-              value = convertVgrade(token, i === 0);
+              const value = convertVgrade(token);
               if (!Number.isFinite(value)) {
                 return {
                   status: "error",
                   message: "V-grades must be between V0 and V" + MAX_V_GRADE + "."
                 };
               }
+              tokens.push({ value: value, isBoulder: true });
             } else {
-              value = Number(token);
+              const value = Number(token);
               if (!Number.isFinite(value)) {
                 return {
                   status: "error",
                   message: "Invalid numeric grade."
                 };
               }
+              tokens.push({ value: value, isBoulder: false });
             }
-            tokens.push(value);
           } else {
             tokens.push(token);
           }
@@ -584,16 +577,36 @@
         return Math.max(ans, s, e);
       }
 
+      function getBoulderBoost(start, rest, baseEnd) {
+        if (!(rest in REST_GAPS)) {
+          return 0;
+        }
+        const restFactor = REST_GAPS[rest] / 3;
+        const gap = baseEnd - start;
+        const approachFactor = gap <= BOULDER_FULL_GAP
+          ? 1
+          : gap >= BOULDER_ZERO_GAP
+            ? 0
+            : (BOULDER_ZERO_GAP - gap) / (BOULDER_ZERO_GAP - BOULDER_FULL_GAP);
+        return BOULDER_MAX_BOOST * restFactor * approachFactor;
+      }
+
       function solveTokens(tokens, nVal, gVal) {
         if (!Array.isArray(tokens) || tokens.length === 0) {
           return NaN;
         }
-        let acc = tokens[0];
+        let acc = tokens[0].value;
         if (!Number.isFinite(acc)) {
           return NaN;
         }
         for (let i = 1; i < tokens.length; i += 2) {
-          acc = addTwoEwbank(acc, tokens[i], tokens[i + 1], nVal, gVal);
+          const rest = tokens[i];
+          const next = tokens[i + 1];
+          let endVal = next.value;
+          if (next.isBoulder) {
+            endVal += getBoulderBoost(acc, rest, next.value);
+          }
+          acc = addTwoEwbank(acc, rest, endVal, nVal, gVal);
           if (!Number.isFinite(acc)) {
             return NaN;
           }
@@ -1093,6 +1106,22 @@
         gradeIt();
         updateClimbList();
         graphIt();
+      });
+
+      window.EwbankGrader = Object.freeze({
+        DEFAULT_SLIDER_N: DEFAULT_SLIDER_N,
+        DEFAULT_SLIDER_G: DEFAULT_SLIDER_G,
+        MAX_V_GRADE: MAX_V_GRADE,
+        convertVgrade: convertVgrade,
+        parseClimbString: parseClimbString,
+        getRestValue: getRestValue,
+        getBoulderBoost: getBoulderBoost,
+        addTwoEwbank: addTwoEwbank,
+        solveTokens: solveTokens,
+        translateGradeValue: translateGradeValue,
+        encodeShareData: encodeShareData,
+        decodeShareData: decodeShareData,
+        createDefaultBenchmarks: createDefaultBenchmarks
       });
     })();
   </script>

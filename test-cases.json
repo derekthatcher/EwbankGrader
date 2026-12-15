@@ -1,0 +1,565 @@
+{
+  "cases": [
+    {
+      "name": "Bibliographie 9b+",
+      "category": "Benchmarks",
+      "climbString": "32 G V13 B 35 G 27",
+      "sliderG": 1.75,
+      "sliderN": 2.5,
+      "expectStatus": "ok",
+      "expectedGrade": 37.56,
+      "expectedLabel": "37/38",
+      "notes": "Default benchmark (Ceuse 9b+)"
+    },
+    {
+      "name": "Le Minimum 8c",
+      "category": "Benchmarks",
+      "climbString": "27 N V9.5 M 27",
+      "sliderG": 1.75,
+      "sliderN": 2.5,
+      "expectStatus": "ok",
+      "expectedGrade": 33.19,
+      "expectedLabel": "33",
+      "notes": "Default benchmark (Buoux 8c)"
+    },
+    {
+      "name": "Centripetal Force 32",
+      "category": "Benchmarks",
+      "climbString": "28 N V7 M 25",
+      "sliderG": 1.75,
+      "sliderN": 2.5,
+      "expectStatus": "ok",
+      "expectedGrade": 31.49,
+      "expectedLabel": "31/32",
+      "notes": "Default benchmark"
+    },
+    {
+      "name": "Paint it Black 33",
+      "category": "Benchmarks",
+      "climbString": "25 N V10 G 27",
+      "sliderG": 1.75,
+      "sliderN": 2.5,
+      "expectStatus": "ok",
+      "expectedGrade": 33.22,
+      "expectedLabel": "33.hard",
+      "notes": "Default benchmark"
+    },
+    {
+      "name": "Kaz's Project 32",
+      "category": "Benchmarks",
+      "climbString": "26 N 24 G V7 N V5 B V4.5 M 26",
+      "sliderG": 1.8,
+      "sliderN": 3,
+      "expectStatus": "ok",
+      "expectedGrade": 32.45,
+      "expectedLabel": "32/33",
+      "notes": "Default benchmark with custom sliders [1.8..3]"
+    },
+    {
+      "name": "Godspeed 31",
+      "category": "Benchmarks",
+      "climbString": "V7 N 26 M 25 N V6",
+      "sliderG": 1.5,
+      "sliderN": 2.5,
+      "expectStatus": "ok",
+      "expectedGrade": 31.85,
+      "expectedLabel": "32",
+      "notes": "Default benchmark with custom sliders [1.5..2.5]"
+    },
+    {
+      "name": "The End Is the Beginning Is the End 38",
+      "category": "Benchmarks",
+      "climbString": "35 B 29 B V10 M V11 M 29",
+      "sliderG": 2,
+      "sliderN": 3,
+      "expectStatus": "ok",
+      "expectedGrade": 37.71,
+      "expectedLabel": "38.soft",
+      "notes": "Default benchmark with custom sliders [2..3]"
+    },
+    {
+      "name": "Bolt No Chaser 27",
+      "category": "Benchmarks",
+      "climbString": "24 B 22 M 24",
+      "sliderG": 1.75,
+      "sliderN": 3,
+      "expectStatus": "ok",
+      "expectedGrade": 27.08,
+      "expectedLabel": "27",
+      "notes": "Default benchmark with custom sliders [1.75..3]"
+    },
+    {
+      "name": "Nosferatu 30",
+      "category": "Benchmarks",
+      "climbString": "V6 B 24 B V5.5 M 23",
+      "sliderG": 1.75,
+      "sliderN": 2.5,
+      "expectStatus": "ok",
+      "expectedGrade": 30.16,
+      "expectedLabel": "30",
+      "notes": "Default benchmark"
+    },
+    {
+      "name": "Lone V0 (minimum V-grade)",
+      "category": "V-Grade Conversion",
+      "climbString": "V0",
+      "expectStatus": "ok",
+      "expectedGrade": 20.00,
+      "expectedLabel": "20",
+      "notes": "1.25 * 0 + 20 = 20"
+    },
+    {
+      "name": "Lone V0.5 (fractional low boulder)",
+      "category": "V-Grade Conversion",
+      "climbString": "V0.5",
+      "expectStatus": "ok",
+      "expectedGrade": 20.63,
+      "expectedLabel": "21.soft",
+      "notes": "1.25 * 0.5 + 20 = 20.625"
+    },
+    {
+      "name": "Lone V4 (mid-low linear segment)",
+      "category": "V-Grade Conversion",
+      "climbString": "V4",
+      "expectStatus": "ok",
+      "expectedGrade": 25.00,
+      "expectedLabel": "25"
+    },
+    {
+      "name": "Lone V6.5 (lowercase fractional V-grade)",
+      "category": "V-Grade Conversion",
+      "climbString": "v6.5",
+      "expectStatus": "ok",
+      "expectedGrade": 28.13,
+      "expectedLabel": "28"
+    },
+    {
+      "name": "Lone V8 (piecewise join point)",
+      "category": "V-Grade Conversion",
+      "climbString": "V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.00,
+      "expectedLabel": "30",
+      "notes": "Both pieces meet at (V8, 30)"
+    },
+    {
+      "name": "Lone V13 (upper linear segment)",
+      "category": "V-Grade Conversion",
+      "climbString": "V13",
+      "expectStatus": "ok",
+      "expectedGrade": 35.00,
+      "expectedLabel": "35"
+    },
+    {
+      "name": "Lone V18 (world-class boulder)",
+      "category": "V-Grade Conversion",
+      "climbString": "V18",
+      "expectStatus": "ok",
+      "expectedGrade": 40.00,
+      "expectedLabel": "40"
+    },
+    {
+      "name": "Lone V20 (maximum supported V-grade)",
+      "category": "V-Grade Conversion",
+      "climbString": "V20",
+      "expectStatus": "ok",
+      "expectedGrade": 42.00,
+      "expectedLabel": "42"
+    },
+    {
+      "name": "Trivial ladder + good rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "10 G V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.00,
+      "expectedLabel": "30",
+      "notes": "Gap >= 12 and G rest -> 0 boost"
+    },
+    {
+      "name": "Trivial ladder + no rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "10 N V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.00,
+      "expectedLabel": "30",
+      "notes": "Gap = 20 >= 12 -> 0 boost even with N"
+    },
+    {
+      "name": "12-grade gap cutoff + no rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "18 N V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.00,
+      "expectedLabel": "30",
+      "notes": "Exact zero-taper boundary (30 - 18 = 12)"
+    },
+    {
+      "name": "Mid-taper (10-grade gap) + no rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "20 N V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.40,
+      "expectedLabel": "30.hard",
+      "notes": "Half approach taper -> +0.40 boost"
+    },
+    {
+      "name": "8-grade gap + good rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "22 G V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.00,
+      "expectedLabel": "30",
+      "notes": "G rest -> 0 boulder boost"
+    },
+    {
+      "name": "8-grade gap + medium rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "22 M V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.27,
+      "expectedLabel": "30.hard",
+      "notes": "M rest -> +0.27 boulder boost"
+    },
+    {
+      "name": "8-grade gap + bad rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "22 B V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.53,
+      "expectedLabel": "30/31",
+      "notes": "B rest -> +0.53 boulder boost"
+    },
+    {
+      "name": "8-grade gap + no rest into V8",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "22 N V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.80,
+      "expectedLabel": "31.soft",
+      "notes": "N rest -> full +0.80 boulder boost"
+    },
+    {
+      "name": "Ewbank control (8-grade gap + no rest, no boulder boost)",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "22 N 30",
+      "expectStatus": "ok",
+      "expectedGrade": 30.00,
+      "expectedLabel": "30",
+      "notes": "Pure Ewbank section does not get boulder boost"
+    },
+    {
+      "name": "Hard approach + good rest into V8 (matches 28 G 30)",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "28 G V8",
+      "expectStatus": "ok",
+      "expectedGrade": 30.91,
+      "expectedLabel": "31",
+      "notes": "Good rest zeros boulder boost, leaving normal route fatigue"
+    },
+    {
+      "name": "Hard approach + good rest into Ewbank 30",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "28 G 30",
+      "expectStatus": "ok",
+      "expectedGrade": 30.91,
+      "expectedLabel": "31",
+      "notes": "Matches 28 G V8 exactly"
+    },
+    {
+      "name": "Two boulders back-to-back with no rest",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "V7 N V6",
+      "expectStatus": "ok",
+      "expectedGrade": 31.03,
+      "expectedLabel": "31"
+    },
+    {
+      "name": "Hard pitch into easy boulder (no inflation)",
+      "category": "Context-Aware Boulder Boost",
+      "climbString": "39 N V8",
+      "expectStatus": "ok",
+      "expectedGrade": 39.00,
+      "expectedLabel": "39",
+      "notes": "30.8 <= 39 - 8 -> stays 39"
+    },
+    {
+      "name": "Two equal 25s, no rest (default N=2.5)",
+      "category": "Rest & Calibration",
+      "climbString": "25 N 25",
+      "expectStatus": "ok",
+      "expectedGrade": 27.50,
+      "expectedLabel": "27/28"
+    },
+    {
+      "name": "Two equal 25s, bad rest",
+      "category": "Rest & Calibration",
+      "climbString": "25 B 25",
+      "expectStatus": "ok",
+      "expectedGrade": 27.25,
+      "expectedLabel": "27.hard"
+    },
+    {
+      "name": "Two equal 25s, medium rest",
+      "category": "Rest & Calibration",
+      "climbString": "25 M 25",
+      "expectStatus": "ok",
+      "expectedGrade": 27.00,
+      "expectedLabel": "27"
+    },
+    {
+      "name": "Two equal 25s, good rest (default G=1.75)",
+      "category": "Rest & Calibration",
+      "climbString": "25 G 25",
+      "expectStatus": "ok",
+      "expectedGrade": 26.75,
+      "expectedLabel": "27.soft"
+    },
+    {
+      "name": "Intro example (25 N 25 G V6)",
+      "category": "Rest & Calibration",
+      "climbString": "25 N 25 G V6",
+      "expectStatus": "ok",
+      "expectedGrade": 29.25,
+      "expectedLabel": "29.hard",
+      "notes": "Placeholder example from index.html"
+    },
+    {
+      "name": "Zero good-rest calibration (G=0, N=2.5)",
+      "category": "Rest & Calibration",
+      "climbString": "25 G 25",
+      "sliderG": 0,
+      "sliderN": 2.5,
+      "expectStatus": "ok",
+      "expectedGrade": 25.00,
+      "expectedLabel": "25"
+    },
+    {
+      "name": "High endurance crag calibration (G=2.5, N=3.5)",
+      "category": "Rest & Calibration",
+      "climbString": "25 N 25",
+      "sliderG": 2.5,
+      "sliderN": 3.5,
+      "expectStatus": "ok",
+      "expectedGrade": 28.50,
+      "expectedLabel": "28/29"
+    },
+    {
+      "name": "Just under 8-grade cutoff (easierStart active)",
+      "category": "Rest & Calibration",
+      "climbString": "20 N 27.99",
+      "expectStatus": "ok",
+      "expectedGrade": 28.39,
+      "expectedLabel": "28.hard"
+    },
+    {
+      "name": "Exact 8-grade cutoff (returns harder end)",
+      "category": "Rest & Calibration",
+      "climbString": "20 N 28",
+      "expectStatus": "ok",
+      "expectedGrade": 28.00,
+      "expectedLabel": "28"
+    },
+    {
+      "name": "Reverse 8-grade cutoff (hard start into easy end)",
+      "category": "Rest & Calibration",
+      "climbString": "28 N 20",
+      "expectStatus": "ok",
+      "expectedGrade": 28.00,
+      "expectedLabel": "28"
+    },
+    {
+      "name": "Unspaced lowercase multi-section",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25n25g28",
+      "expectStatus": "ok",
+      "expectedGrade": 29.52,
+      "expectedLabel": "29/30"
+    },
+    {
+      "name": "Extra whitespace and mixed case",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "  25   n   25  ",
+      "expectStatus": "ok",
+      "expectedGrade": 27.50,
+      "expectedLabel": "27/28"
+    },
+    {
+      "name": "Decimal Ewbank grades",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "27.5 M 26.2",
+      "expectStatus": "ok",
+      "expectedGrade": 28.90,
+      "expectedLabel": "29"
+    },
+    {
+      "name": "Boundary X.20 stays on grade",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25 N 25",
+      "sliderG": 1.75,
+      "sliderN": 2.2,
+      "expectStatus": "ok",
+      "expectedGrade": 27.20,
+      "expectedLabel": "27"
+    },
+    {
+      "name": "Boundary X.40 stays .hard",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25 N 25",
+      "sliderG": 1.75,
+      "sliderN": 2.4,
+      "expectStatus": "ok",
+      "expectedGrade": 27.40,
+      "expectedLabel": "27.hard"
+    },
+    {
+      "name": "Boundary X.60 stays slash grade (IEEE-754)",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25 N 25",
+      "sliderG": 1.75,
+      "sliderN": 2.6,
+      "expectStatus": "ok",
+      "expectedGrade": 27.60,
+      "expectedLabel": "27/28"
+    },
+    {
+      "name": "Boundary X.80 stays .soft (IEEE-754)",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25 N 25",
+      "sliderG": 1.75,
+      "sliderN": 2.8,
+      "expectStatus": "ok",
+      "expectedGrade": 27.80,
+      "expectedLabel": "28.soft"
+    },
+    {
+      "name": "Boundary X.85 rounds up to next grade",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25 N 25",
+      "sliderG": 1.75,
+      "sliderN": 2.85,
+      "expectStatus": "ok",
+      "expectedGrade": 27.85,
+      "expectedLabel": "28"
+    },
+    {
+      "name": "Empty input",
+      "category": "Invalid & Edge Cases",
+      "climbString": "",
+      "expectStatus": "empty"
+    },
+    {
+      "name": "Whitespace-only input",
+      "category": "Invalid & Edge Cases",
+      "climbString": "   ",
+      "expectStatus": "empty"
+    },
+    {
+      "name": "Incomplete V-grade (\"V\")",
+      "category": "Invalid & Edge Cases",
+      "climbString": "V",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Sub-V0 grade: VM",
+      "category": "Invalid & Edge Cases",
+      "climbString": "VM",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Sub-V0 grade: VB",
+      "category": "Invalid & Edge Cases",
+      "climbString": "VB",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Sub-V0 grade mid-route (25 N VM)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 N VM",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Sub-V0 grade at start (VM N 25)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "VM N 25",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Sub-V0 VB mid-route (25 G VB)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 G VB",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Negative V-grade (25 G V-1)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 G V-1",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Out-of-range V-grade (V21)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "V21",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Out-of-range V-grade in sequence (25 G V25)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 G V25",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Lone Ewbank number (25)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Trailing incomplete V-grade (25 G V)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 G V",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Garbage V-grade (25 G Vfoo)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 G Vfoo",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Double rest letter (25 NN 25)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 NN 25",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Mixed double rest (25 NB 25)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 NB 25",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Missing rest between grades (25 26 G 27)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 26 G 27",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Leading rest letter (N 25 G 25)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "N 25 G 25",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Trailing rest letter (25 G 25 G)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 G 25 G",
+      "expectStatus": "error"
+    },
+    {
+      "name": "Trailing garbage on number (25 G 26xyz)",
+      "category": "Invalid & Edge Cases",
+      "climbString": "25 G 26xyz",
+      "expectStatus": "error"
+    }
+  ]
+}
