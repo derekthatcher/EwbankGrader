@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <title>Ewbank Grader</title>
-  <meta HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Figure out how hard your rad link up is by breaking it down into parts.">
   <meta name="keywords"
@@ -13,10 +13,10 @@
   <meta property="og:image:secure_url" content="chb.png" />
   <meta name="MobileOptimized" content="width" />
   <meta name="HandheldFriendly" content="true" />
-  <link rel="icon" type="image/icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="32x32">
 
   <style>
-    @import url('https://fonts.googleapis.com/css?family=Barlow|Barlow+Condensed|Barlow+Semi+Condensed&display=swap');
+    @import url('https://fonts.googleapis.com/css?family=Barlow|Barlow+Semi+Condensed&display=swap');
     @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;900&display=swap');
 
     body {
@@ -40,7 +40,7 @@
     h1 {
       text-align: center;
       margin-top: 5vh;
-      font-family: Rubik;
+      font-family: 'Rubik', sans-serif;
     }
 
     h3 {
@@ -69,22 +69,39 @@
       opacity: 0.3;
     }
 
+    label[for="input"],
+    label[for="sliderN"],
+    label[for="sliderG"] {
+      display: block;
+      margin-top: 10px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     ul {
       padding-left: 0;
     }
 
     ul li {
       list-style: none;
-      margin-bottom: 5px;
+      margin-bottom: 8px;
     }
 
     ul button {
       border-radius: 0;
       font-size: 1em;
-      padding: 1 5px;
+      padding: 1px 5px;
       background: none;
       border-width: 1px;
       margin: 4px;
+      cursor: pointer;
     }
 
     ul button:hover {
@@ -100,12 +117,38 @@
       font-size: 1em;
       width: 100%;
       box-sizing: border-box;
+      margin-top: 4px;
+    }
+
+    #validationHint {
+      color: #b91c1c;
+      font-size: 0.9em;
+      min-height: 1.2em;
+      margin-top: 4px;
+    }
+
+    .controls-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #actionFeedback,
+    #listFeedback {
+      color: #15803d;
+      font-size: 0.9em;
+    }
+
+    #actionFeedback.is-error,
+    #listFeedback.is-error {
+      color: #b91c1c;
     }
 
     #result {
       margin-top: 20px;
       margin-bottom: 20px;
-      ;
     }
 
     #output span {
@@ -118,28 +161,64 @@
       padding: 0 18px;
       max-height: 0;
       overflow: hidden;
-      transition: max-height 0.3s ease-out;
+      transition: max-height 0.3s ease-out, padding 0.3s ease-out;
       background-color: #f1f1f1;
     }
 
     #calibration.show {
-      max-height: 800px;
+      max-height: 1500px;
+      padding: 12px 18px;
     }
 
     .collapsible {
+      width: 100%;
+      text-align: left;
+      border: none;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-top: 20px;
       background-color: #ebe9e9;
+      font-family: 'Barlow Semi Condensed', sans-serif;
+      text-transform: uppercase;
+      font-size: 1em;
+      font-weight: bold;
+      letter-spacing: 0.03em;
     }
 
-    .collapsible h4 {
-      margin-bottom: 0;
-      margin-left: 5px;
+    .collapsible .chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .collapsible[aria-expanded="true"] .chevron {
+      transform: rotate(90deg);
+    }
+
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .climb-details {
+      margin-left: 28px;
+      font-size: 0.95em;
+    }
+
+    #resetSliders {
+      margin-top: 10px;
     }
 
     footer {
       background-color: black;
       text-align: center;
-      width: 100vw;
+      width: 100%;
     }
 
     footer img {
@@ -155,47 +234,59 @@
       }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
   <h1 id="title">Ewbank Grader</h1>
   <div class="container">
     <div class="column">
-      <div id="text">Grade sport climbs by breaking them down into small sections. Enter strings like "25 N 25 G V6",
-        Ewbank or V-grades seperated by letters for the type of rest.
+      <div id="text">Grade sport climbs by breaking them down into small sections, or enter a single V-grade (like
+        "V8") to convert it to Ewbank. Enter strings like "25 N 25 G V6", Ewbank or V-grades separated by letters for
+        the type of rest.
         <br /> [ N = no rest, B = bad rest, M = medium rest, G = good rest ].
       </div>
-      <input type="text" id="input" name="input"><br><button id="shareURL">Share</button><br>
-      <div id="result">
+      <label for="input">Climb sections or V-grade:</label>
+      <input type="text" id="input" name="input" placeholder="e.g. 25 N 25 G V6 or V8">
+      <div id="validationHint" role="alert" aria-live="polite"></div>
+      <div class="controls-row">
+        <button type="button" id="shareURL" disabled>Share</button>
+        <button type="button" id="save" disabled>Save to local storage</button>
+        <span id="actionFeedback" role="status" aria-live="polite"></span>
+      </div>
+      <div id="result" class="noresult">
         <h3>Grade: <span id="output"></span></h3>
         <canvas id="gradeGraph"></canvas>
       </div>
-      <button id="save">Save to local storage</button><br>
-      <div class="collapsible">
-        <h4>Calibration</h4>
-      </div>
+      <button type="button" class="collapsible" aria-expanded="false" aria-controls="calibration">
+        <span>Calibration</span>
+        <span class="chevron" aria-hidden="true">&#9656;</span>
+      </button>
       <div id="calibration">
         <div>To calibrate this to a particular crag or style think about two climbs of the same grade stacked on top of
-          each other. Consider what the combined
-          grade would be with no rest (N) and also with a good rest (G).<br />
+          each other. Consider what the combined grade would be with no rest (N) and also with a good rest (G).<br />
           Set N to be the no rest increase in grade, and G to be the good rest increase.<br />
           For example, by default N is 2.5, which means if you stack two 25s with no rest you get a 27.5 (a 27/28).
-          A good rest would add 1.75 grades and result in a soft 27.<br />This accepts decimal grades, X-1.8 to X.2
-          being on
-          the grade, X.2 to X.4 = X.hard, X.4 to X.6 = X-1/X (slash grade), X.6 to X.8 = X+1.soft.
+          A good rest would add 1.75 grades and result in a soft 27.<br />This accepts decimal grades, (X-1).8 to X.2
+          being on the grade, X.2 to X.4 = X.hard, X.4 to X.6 = X/(X+1) (slash grade), X.6 to X.8 = (X+1).soft.
         </div>
-        <br />
+        <label for="sliderN" id="sliderOutputN">No rest change: 2.5</label>
         <input type="range" id="sliderN" min="1" max="4" step="0.05" value="2.5">
-        <div id="sliderOutputN">No rest change: 2.5</div>
+        <label for="sliderG" id="sliderOutputG">Good rest change: 1.75</label>
         <input type="range" id="sliderG" min="0" max="4" step="0.05" value="1.75">
-        <div id="sliderOutputG">Good rest change: 1.75</div>
+        <div>
+          <button type="button" id="resetSliders">Reset defaults</button>
+        </div>
         <br />
         <canvas id="myChart"></canvas>
       </div>
     </div>
     <div class="column">
-      <h3>Benchmarks and saved climbs</h3>
+      <div class="list-header">
+        <h3>Benchmarks and saved climbs</h3>
+        <button type="button" id="restoreBenchmarks">Restore default benchmarks</button>
+      </div>
+      <span id="listFeedback" role="status" aria-live="polite"></span>
       <ul id="climbList"></ul>
     </div>
   </div>
@@ -203,675 +294,808 @@
     <img src="chb-logo-white.svg" alt="chb logo">
   </footer>
   <script>
-    /**************************************
-      Constants and Variables
-    **************************************/
-    const sliderN = document.getElementById("sliderN");
-    const sliderG = document.getElementById("sliderG");
-    const climbString = document.getElementById("input");
-    const sliderOutputN = document.getElementById("sliderOutputN");
-    const sliderOutputG = document.getElementById("sliderOutputG");
-    const collapsible = document.querySelector(".collapsible");
-    const content = document.querySelector("#calibration");
-    const output = document.getElementById('output');
-    const climbListUL = document.getElementById("climbList");
-    const gradeUpperBounds = { "soft": 0.8, "middle": 0.2, "hard": 0.4, "slash": 0.6 };
-    const ctx = document.getElementById('myChart').getContext('2d');
-    let ewbankClimbList = []; //load from local storage
-    let graph = null;
-    const CANVAS_HEIGHT = 150; // Fixed height
-    const BAR_HEIGHT = 40;
-    const BAR_Y = 55;
-    const TOTAL_SPAN = 1.4;
-    let easierStart = { "N": 0.05, "B": 0.04, "M": 0.03, "G": 0.01 };
+    (function () {
+      'use strict';
 
-    /**************************************
-      Event Listeners
-    **************************************/
-    climbString.addEventListener("input", function () {
-      gradeIt();
-    });
+      /**************************************
+        Constants and Variables
+      **************************************/
+      const DEFAULT_SLIDER_N = 2.5;
+      const DEFAULT_SLIDER_G = 1.75;
+      const MAX_V_GRADE = 20;
+      const CANVAS_HEIGHT = 150;
+      const BAR_HEIGHT = 40;
+      const BAR_Y = 55;
+      const TOTAL_SPAN = 1.4;
+      const REST_GAPS = { G: 0, M: 1, B: 2, N: 3 };
+      const EASIER_START = { N: 0.05, B: 0.04, M: 0.03, G: 0.01 };
+      const GRADE_UPPER_BOUNDS = { soft: 0.8, middle: 0.2, hard: 0.4, slash: 0.6 };
 
-    document.querySelector("#save").addEventListener("click", function () {
-      // save current state to local storage json object.
-      ewbankClimbList.push({ 'climbString': climbString.value, 'sliderN': sliderN.value, 'sliderG': sliderG.value, 'grade': Math.round(solve(formatGradeString(climbString.value)) * 100) / 100 });
-      localStorage.setItem("ewbankClimbList", JSON.stringify(ewbankClimbList));
-      updateClimbList()
-      console.log(ewbankClimbList);
-    });
+      const sliderN = document.getElementById("sliderN");
+      const sliderG = document.getElementById("sliderG");
+      const climbString = document.getElementById("input");
+      const sliderOutputN = document.getElementById("sliderOutputN");
+      const sliderOutputG = document.getElementById("sliderOutputG");
+      const collapsible = document.querySelector(".collapsible");
+      const calibrationPanel = document.getElementById("calibration");
+      const resultContainer = document.getElementById("result");
+      const output = document.getElementById("output");
+      const validationHint = document.getElementById("validationHint");
+      const actionFeedback = document.getElementById("actionFeedback");
+      const listFeedback = document.getElementById("listFeedback");
+      const saveButton = document.getElementById("save");
+      const shareButton = document.getElementById("shareURL");
+      const resetSlidersButton = document.getElementById("resetSliders");
+      const restoreBenchmarksButton = document.getElementById("restoreBenchmarks");
+      const climbListUL = document.getElementById("climbList");
+      const chartCanvas = document.getElementById("myChart");
+      const ctx = chartCanvas ? chartCanvas.getContext("2d") : null;
 
-    sliderN.addEventListener("input", function () {
-      sliderOutputN.textContent = "No rest change: " + sliderN.value;
-      gradeIt();
-      graphIt();
-    });
+      let ewbankClimbList = [];
+      let graph = null;
+      let lastValidGrade = null;
+      let actionFeedbackTimer = null;
+      let listFeedbackTimer = null;
+      let resizeTimer = null;
 
-    sliderG.addEventListener("input", function () {
-      sliderOutputG.textContent = "Good rest change: " + sliderG.value;
-      gradeIt();
-      graphIt();
-    });
-
-    collapsible.addEventListener("click", function () {
-      this.classList.toggle("active");
-      if (content.classList.contains('show')) {
-        content.classList.remove("show");
+      /**************************************
+        Helpers
+      **************************************/
+      function showFeedback(element, message, isError, timerRefSetter, timerRefGetter) {
+        if (!element) return;
+        element.textContent = message;
+        if (isError) {
+          element.classList.add("is-error");
+        } else {
+          element.classList.remove("is-error");
+        }
+        if (timerRefGetter()) {
+          clearTimeout(timerRefGetter());
+        }
+        timerRefSetter(setTimeout(function () {
+          element.textContent = "";
+          element.classList.remove("is-error");
+        }, 2500));
       }
-      else {
-        content.classList.add("show");
+
+      function showActionFeedback(message, isError) {
+        showFeedback(
+          actionFeedback,
+          message,
+          Boolean(isError),
+          function (id) { actionFeedbackTimer = id; },
+          function () { return actionFeedbackTimer; }
+        );
       }
 
-    });
-
-    document.querySelector("#shareURL").addEventListener("click", function () {
-      // create encoded url and copy to clipboard
-      const encodedClimbString = btoa(JSON.stringify(climbString.value)); // Base64 encode
-      const baseUrl = window.location.href.split('?')[0];
-      let shortenedUrl = `${baseUrl}?data=${encodedClimbString}`;
-      //checkif sliders have changed
-      if (sliderN.valueAsNumber != 2.5 || sliderG.valueAsNumber != 1.75) {
-        shortenedUrl += `&sliderN=${sliderN.valueAsNumber}&sliderG=${sliderG.valueAsNumber}`;
+      function showListFeedback(message, isError) {
+        showFeedback(
+          listFeedback,
+          message,
+          Boolean(isError),
+          function (id) { listFeedbackTimer = id; },
+          function () { return listFeedbackTimer; }
+        );
       }
-      // copy to clipboard
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(shortenedUrl)
-          .then(() => {
-            alert("URL copied to clipboard!");
-          })
-          .catch(err => {
-            console.error('Could not copy text: ', err);
-            alert("Failed to copy URL.");
-          });
-      } else {
-        // Fallback for older browsers (less reliable)
-        const textArea = document.createElement("textarea");
-        textArea.value = shortenedUrl;
-        document.body.appendChild(textArea);
-        textArea.select();
+
+      function updateSliderLabels() {
+        sliderOutputN.textContent = "No rest change: " + sliderN.value;
+        sliderOutputG.textContent = "Good rest change: " + sliderG.value;
+      }
+
+      function clampSliderValue(raw, min, max, fallback) {
+        const num = Number(raw);
+        if (!Number.isFinite(num)) return fallback;
+        return Math.min(max, Math.max(min, num));
+      }
+
+      function encodeShareData(str) {
+        const json = JSON.stringify(str);
+        if (typeof TextEncoder !== "undefined") {
+          const bytes = new TextEncoder().encode(json);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) {
+            bin += String.fromCharCode(bytes[i]);
+          }
+          return encodeURIComponent(btoa(bin));
+        }
+        return encodeURIComponent(btoa(unescape(encodeURIComponent(json))));
+      }
+
+      function decodeBase64Utf8(b64) {
+        const normalized = b64.replace(/ /g, "+");
+        const bin = atob(normalized);
+        if (typeof TextDecoder !== "undefined") {
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          return new TextDecoder().decode(bytes);
+        }
+        return decodeURIComponent(escape(bin));
+      }
+
+      function decodeShareData(encoded) {
         try {
-          document.execCommand('copy');
-          alert("URL copied to clipboard!");
-        } catch (err) {
-          console.error('Could not copy text: ', err);
-          alert("Failed to copy URL.");
-        }
-        document.body.removeChild(textArea);
-      }
-    });
-
-    /**************************************
-      Functions
-    **************************************/
-
-    function gradeIt() {
-      // deal with different data strings
-      // 25n25g28 etc v5bv5 
-      // need to recursively solve - need lots of error checking.
-      let input = formatGradeString(climbString.value);
-      if (input != "Error") {
-        result = solve(input);
-        climbString.classList.remove("error");
-        output.classList.remove("noresult");
-        output.innerHTML = translateGradeValue(result) + " <span>" + Math.round(result * 100) / 100 + "</span>";
-      } else {
-        climbString.classList.add("error");
-        output.classList.add("noresult");
-      }
-    };
-
-    function graphIt() {
-      // Check if a chart instance already exists.
-      if (graph) {
-        // Destroy the existing chart instance.
-        graph.destroy();
-      }
-      let quadraticData = [[], [], [], []];
-      let restOptions = ["N", "B", "M", "G"];
-      for (i = 0; i < 4; i++) {
-        restValue = getRestValue(restOptions[i]);
-        let a = ((4 - restValue) / 64)
-        let b = (restValue / 8) - 8 * a;
-        let c = 0;
-        for (let x = -8; x <= 8; x += 1) {
-          quadraticData[i].push({ x: x, y: a * (x + 8) * (x + 8) + b * (x + 8) + c });
+          return JSON.parse(decodeBase64Utf8(encoded));
+        } catch (_err) {
+          return JSON.parse(decodeBase64Utf8(decodeURIComponent(encoded)));
         }
       }
-      graph = new Chart(ctx, {
-        type: 'line',
-        data: {
-          datasets: [{
-            label: 'No Rest',
-            data: quadraticData[0],
-            borderColor: '#0000FF',
-            fill: false
-          }, {
-            label: 'Bad Rest',
-            data: quadraticData[1],
-            borderColor: '#0080FF',
-            fill: false
-          }, {
-            label: 'Moderate Rest',
-            data: quadraticData[2],
-            borderColor: '#4682B4',
-            fill: false
-          }, {
-            label: 'Good Rest',
-            data: quadraticData[3],
-            borderColor: '#5F9EA0',
-            fill: false
-          }]
-        },
-        options: {
-          scales: {
-            x: {
-              type: 'linear',
-              position: 'bottom',
-              title: { display: true, text: 'Relative second grade', },
-              min: -8, // Set the minimum x-value
-              max: 8  // Set the maximum x-value
-            },
-            y: {
-              type: 'linear',
-              position: 'left',
-              title: { display: true, text: 'Relative result grade', },
+
+      function saveClimbListToStorage() {
+        try {
+          localStorage.setItem("ewbankClimbList", JSON.stringify(ewbankClimbList));
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function createDefaultBenchmarks() {
+        const presets = [
+          { climbString: "32 G V13 B 35 G 27", name: "Bibliographie 9b+", sliderG: "1.75", sliderN: "2.5" },
+          { climbString: "27 N V9.5 M 27", name: "Le Minimum 8c", sliderG: "1.75", sliderN: "2.5" },
+          { climbString: "28 N V7 M 25", name: "Centripetal Force 32", sliderG: "1.75", sliderN: "2.5" },
+          { climbString: "25 N V10 G 27", name: "Paint it Black 33", sliderG: "1.75", sliderN: "2.5" },
+          { climbString: "26 N 24 G V7 N V5 B V4.5 M 26", name: "Kaz's Project 32", sliderG: "1.8", sliderN: "3" },
+          { climbString: "V7 N 26 M 25 N V6", name: "Godspeed 31", sliderG: "1.5", sliderN: "2.5" },
+          { climbString: "35 B 29 B V10 M V11 M 29", name: "The End Is the Beginning Is the End 38", sliderG: "2", sliderN: "3" },
+          { climbString: "24 B 22 M 24", name: "Bolt No Chaser 27", sliderG: "1.75", sliderN: "3" },
+          { climbString: "V6 B 24 B V5.5 M 23", name: "Nosferatu 30", sliderG: "1.75", sliderN: "2.5" }
+        ];
+
+        return presets.map(function (item) {
+          const parsed = parseClimbString(item.climbString);
+          const grade = parsed.status === "ok"
+            ? Math.round(solveTokens(parsed.tokens, Number(item.sliderN), Number(item.sliderG)) * 100) / 100
+            : 0;
+          return {
+            climbString: item.climbString,
+            grade: grade,
+            name: item.name,
+            sliderG: item.sliderG,
+            sliderN: item.sliderN
+          };
+        });
+      }
+
+      /**************************************
+        Core Parsing and Grading Functions
+      **************************************/
+      function convertVgrade(vGrade, isAtStart) {
+        const match = /^V(\d+(?:\.\d+)?)$/i.exec(vGrade);
+        if (!match) {
+          return NaN;
+        }
+        const v = Number(match[1]);
+        if (!Number.isFinite(v) || v < 0 || v > MAX_V_GRADE) {
+          return NaN;
+        }
+        let grade;
+        if (v === 0) {
+          grade = 13;
+        } else {
+          const L = 24.06241;
+          const C = 5.9;
+          const k = 0.174986;
+          grade = (C - Math.log((L / v) - 1)) / k;
+        }
+        if (!isAtStart) {
+          grade += 0.8;
+        }
+        return grade;
+      }
+
+      function parseClimbString(inputString) {
+        if (typeof inputString !== "string" || inputString.trim() === "") {
+          return { status: "empty" };
+        }
+
+        const trimmed = inputString.trim();
+        const loneVRegex = /^V\d+(?:\.\d+)?$/i;
+        const gradePat = "(?:V\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)";
+        const climbRegex = new RegExp("^" + gradePat + "(?:\\s*[NBMG]\\s*" + gradePat + ")+$", "i");
+
+        if (!loneVRegex.test(trimmed) && !climbRegex.test(trimmed)) {
+          return {
+            status: "error",
+            message: "Enter at least two grades separated by N, B, M, or G (or a single V-grade like V8)."
+          };
+        }
+
+        const rawTokens = trimmed.toUpperCase().match(/V\d+(?:\.\d+)?|\d+(?:\.\d+)?|[NBMG]/g);
+        if (!rawTokens || rawTokens.length === 0) {
+          return {
+            status: "error",
+            message: "Could not parse climb input."
+          };
+        }
+
+        const tokens = [];
+        for (let i = 0; i < rawTokens.length; i++) {
+          const token = rawTokens[i];
+          if (i % 2 === 0) {
+            let value;
+            if (token.startsWith("V")) {
+              value = convertVgrade(token, i === 0);
+              if (!Number.isFinite(value)) {
+                return {
+                  status: "error",
+                  message: "V-grades must be between V0 and V" + MAX_V_GRADE + "."
+                };
+              }
+            } else {
+              value = Number(token);
+              if (!Number.isFinite(value)) {
+                return {
+                  status: "error",
+                  message: "Invalid numeric grade."
+                };
+              }
             }
+            tokens.push(value);
+          } else {
+            tokens.push(token);
           }
         }
-      });
-    }
 
-    function solve(inputString) {
-      if (Number.isNaN(inputString)) {
-        console.log("Error: " + inputString);
-        return "Error: " + inputString;
+        return { status: "ok", tokens: tokens };
       }
-      gradeArray = inputString.split(" ");
-      if (gradeArray.length === 3) {
-        return addTwoEwbank(gradeArray[0], gradeArray[1], gradeArray[2]);
-      } else if (gradeArray.length < 3) {
-        return "Error";
-      } else {
-        // split
-        startString = gradeArray[0] + " " + gradeArray[1] + " " + gradeArray[2];
-        endString = inputString.slice(startString.length);
-        newString = addTwoEwbank(gradeArray[0], gradeArray[1], gradeArray[2]) + endString;
-        return solve(newString);
-      }
-    }
 
-    function addTwoEwbank(start, rest, end) {
-      start = Number(start);
-      end = Number(end);
-      if (!isNaN(start) && !isNaN(end)) {
-        restValue = getRestValue(rest);
-        //test basic conditions
-        if (start <= (end - 8)) {
-          return end;
+      function getRestValue(restType, nVal, gVal) {
+        if (!(restType in REST_GAPS)) {
+          return NaN;
         }
-        if (end <= (start - 8)) {
-          return start;
+        const n = nVal !== undefined ? Number(nVal) : sliderN.valueAsNumber;
+        const g = gVal !== undefined ? Number(gVal) : sliderG.valueAsNumber;
+        return (REST_GAPS[restType] * (n - g)) / 3 + g;
+      }
+
+      function addTwoEwbank(start, rest, end, nVal, gVal) {
+        const s = Number(start);
+        const e = Number(end);
+        if (!Number.isFinite(s) || !Number.isFinite(e)) {
+          return NaN;
         }
 
-        // Find a
-        let a = ((4 - restValue) / 64)
-        // Find b
-        let b = 0.5;
-        // Find c
-        let c = start;
-        console.log("a: " + a + " b: " + b + "c: " + c);
-        // Find quadratic.
-        let x = end - start;
+        const restValue = getRestValue(rest, nVal, gVal);
+        if (!Number.isFinite(restValue)) {
+          return NaN;
+        }
+
+        if (s <= e - 8) {
+          return e;
+        }
+        if (e <= s - 8) {
+          return s;
+        }
+
+        const a = (4 - restValue) / 64;
+        const b = 0.5;
+        const c = s;
+        const x = e - s;
         let ans = Math.round((a * x * x + b * x + c + restValue) * 100) / 100;
 
-        // adjustment - if easier start than next bit, do little adjustment.
-        if (start < end) {
-          ans += easierStart[rest] * (end - start);
-          console.log(easierStart[rest]);
+        if (s < e) {
+          ans += EASIER_START[rest] * (e - s);
         }
-        if (ans < start) {
-          return start;
-        } else if (ans < end) {
-          return end;
-        } else {
-          return ans;
+
+        return Math.max(ans, s, e);
+      }
+
+      function solveTokens(tokens, nVal, gVal) {
+        if (!Array.isArray(tokens) || tokens.length === 0) {
+          return NaN;
         }
-      } else {
-        console.log("non number input: " + start + " or " + end);
-        return "Error";
-      }
-    }
-
-    function formatGradeString(inputString) {
-      if (typeof inputString !== 'string') {
-        return "Error";
-      }
-      if (!/[NBMGV]/i.test(inputString)) {
-        return "Error";
-      }
-
-      const parts = inputString.toUpperCase().split(/[NBGM\s]+/).filter(Boolean); // Split by N, B, M, G, case-insensitive
-      const separators = inputString.toUpperCase().match(/[NBGM]+/g).filter(Boolean) || []; // Extract separators
-
-      let formattedString = "";
-      let partIndex = 0;
-      let separatorIndex = 0;
-      // checks
-      if (parts.length < 2 || parts.length === separators.length) {
-        return "Error";
-      }
-
-      while (partIndex < parts.length) {
-        let part = parts[partIndex].trim(); // Remove leading/trailing spaces
-        if (part) {
-          // deal with Vgrades 
-          if (part.toUpperCase().startsWith("V")) {
-            part = convertVgrade(part.toUpperCase(), !partIndex);
-          }
-          if (!isNaN(parseFloat(part))) {
-            if (formattedString) { // Add space if it's not the first part
-              formattedString += " ";
-            }
-            formattedString += parseFloat(part); // Ensure number is parsed as float
-          } else {
-            return "Error";
+        let acc = tokens[0];
+        if (!Number.isFinite(acc)) {
+          return NaN;
+        }
+        for (let i = 1; i < tokens.length; i += 2) {
+          acc = addTwoEwbank(acc, tokens[i], tokens[i + 1], nVal, gVal);
+          if (!Number.isFinite(acc)) {
+            return NaN;
           }
         }
+        return acc;
+      }
 
-        if (separatorIndex < separators.length) {
-          formattedString += " " + separators[separatorIndex];
-          separatorIndex++;
+      function translateGradeValue(gradeValue) {
+        const rounded = Math.round(gradeValue * 100) / 100;
+        const wholeGrade = Math.floor(rounded);
+        const decimal = Math.round((rounded - wholeGrade) * 100) / 100;
+
+        if (decimal > GRADE_UPPER_BOUNDS.soft) {
+          return String(wholeGrade + 1);
         }
-        partIndex++;
-      }
-      console.log(formattedString);
-      return formattedString.trim(); // Remove trailing spaces
-    }
-
-    function convertVgrade(Vgrade, isAtStart) {
-      // takes a Vgrade string "V6" and returns ewbank grade. 
-      // Like darthgrader, if the boulder is not at start it adds and adustment (darth used 1.7, I use 0.8)
-      // https://www.desmos.com/calculator/vd7fopxnqb
-      // New version uses sigmoid function.
-      let grade = Number(Vgrade.split("V")[1]);
-      if (isNaN(grade) || !isFinite(grade) || grade == 0) {
-        grade = 13;
-        console.log("Grade is zero");
-      } else {
-        // sigmoid function
-        const L = 24.06241;   // Numerator, max Vgrade.
-        const C = 5.9;   // The offset constant
-        const k = 0.174986;   // The growth rate
-        grade = (C - Math.log((L / grade) - 1)) / k;
-      }
-      //adjust for if at start of route or later. Currently 0.8.
-      if (!isAtStart) {
-        grade += 0.8;
-      }
-      console.log(Vgrade + ": " + grade);
-      return grade;
-    }
-
-    function getRestValue(restType) {
-      // take rest type and value from sliders
-      restGaps = { "G": 0, "M": 1, "B": 2, "N": 3 };
-      return Number(restGaps[restType] * (sliderN.value - sliderG.value) / 3) + Number(sliderG.value);
-    }
-
-    function translateGradeValue(gradeValue) {
-      // take deciaml grade and output a string like [29 | 8a | 5.13a].Soft
-      // or 29.soft
-      let wholeGrade = Math.floor(gradeValue);
-      let decimal = gradeValue - wholeGrade;
-      console.log(gradeValue);
-      updateGradeGraph(gradeValue);
-      if (decimal > gradeUpperBounds.soft) {
-        return (wholeGrade + 1);
-      } else if (decimal <= gradeUpperBounds.middle) {
-        return wholeGrade;
-      } else if (decimal <= gradeUpperBounds.hard) {
-        return wholeGrade + ".hard";
-      } else if (decimal <= gradeUpperBounds.slash) {
-        return wholeGrade + "/" + (wholeGrade + 1);
-      } else {
+        if (decimal <= GRADE_UPPER_BOUNDS.middle) {
+          return String(wholeGrade);
+        }
+        if (decimal <= GRADE_UPPER_BOUNDS.hard) {
+          return wholeGrade + ".hard";
+        }
+        if (decimal <= GRADE_UPPER_BOUNDS.slash) {
+          return wholeGrade + "/" + (wholeGrade + 1);
+        }
         return (wholeGrade + 1) + ".soft";
       }
-    }
 
-    function updateGradeGraph(gradeValue) {
-      const canvas = document.getElementById('gradeGraph');
-      if (!canvas.getContext) {
-        console.error("Canvas not supported.");
-        return;
+      function clearGradeGraph() {
+        const canvas = document.getElementById("gradeGraph");
+        if (!canvas || !canvas.getContext) return;
+        const graphCtx = canvas.getContext("2d");
+        const dpr = window.devicePixelRatio || 1;
+        const logicalWidth = resultContainer ? resultContainer.clientWidth : 800;
+        canvas.width = logicalWidth * dpr;
+        canvas.height = CANVAS_HEIGHT * dpr;
+        canvas.style.width = logicalWidth + "px";
+        canvas.style.height = CANVAS_HEIGHT + "px";
+        graphCtx.clearRect(0, 0, canvas.width, canvas.height);
       }
-      const ctx = canvas.getContext('2d');
 
-      // --- Retina Fix: Get Device Pixel Ratio and calculate true dimensions ---
-      const dpr = window.devicePixelRatio || 1;
+      function updateGradeGraph(gradeValue) {
+        const canvas = document.getElementById("gradeGraph");
+        if (!canvas || !canvas.getContext) {
+          return;
+        }
+        const graphCtx = canvas.getContext("2d");
+        const dpr = window.devicePixelRatio || 1;
+        const logicalWidth = resultContainer ? resultContainer.clientWidth : 800;
 
-      // --- Dynamic Width Calculation (Logical width) ---
-      const resultContainer = document.getElementById('result');
-      const LOGICAL_WIDTH = resultContainer ? resultContainer.clientWidth : 800;
+        canvas.width = logicalWidth * dpr;
+        canvas.height = CANVAS_HEIGHT * dpr;
+        canvas.style.width = logicalWidth + "px";
+        canvas.style.height = CANVAS_HEIGHT + "px";
 
-      // Set canvas dimensions for sharpness: actual pixels = logical pixels * dpr
-      canvas.width = LOGICAL_WIDTH * dpr;
-      canvas.height = CANVAS_HEIGHT * dpr;
-      canvas.style.width = LOGICAL_WIDTH + 'px'; // Set CSS size back to logical size
-      canvas.style.height = CANVAS_HEIGHT + 'px';
+        graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        graphCtx.clearRect(0, 0, logicalWidth, CANVAS_HEIGHT);
 
-      // Scale the context by the DPR, so all subsequent drawing coordinates are in logical pixels
-      ctx.scale(dpr, dpr);
+        const N = Math.floor(gradeValue + 0.39999);
+        const N_minus_1 = N - 1;
+        const N_plus_1 = N + 1;
+        const N_START = N - 0.6;
+        const X_NORM = (gradeValue - N_START) / TOTAL_SPAN;
 
-      // Clear the canvas using logical dimensions
-      ctx.clearRect(0, 0, LOGICAL_WIDTH, CANVAS_HEIGHT);
+        const NORM_0_2 = 0.2 / TOTAL_SPAN;
+        const NORM_0_4 = 0.4 / TOTAL_SPAN;
+        const NORM_0_6 = 0.6 / TOTAL_SPAN;
+        const NORM_0_8 = 0.8 / TOTAL_SPAN;
+        const NORM_1_0 = 1.0 / TOTAL_SPAN;
+        const NORM_1_2 = 1.2 / TOTAL_SPAN;
 
-      // --- 1. Calculate Base Grade (N), Bar Range, and Relative Position (X) ---
-      const N = Math.floor(gradeValue + 0.39999);
-      const N_minus_1 = N - 1;
-      const N_plus_1 = N + 1;
+        const segments = [
+          { label: N_minus_1 + "/" + N, startX: 0.0, endX: NORM_0_2, color: "#d1dce6", labelColor: "#4b5563" },
+          { label: "soft", startX: NORM_0_2, endX: NORM_0_4, color: "#bbdefa", labelColor: "#4b5563" },
+          { label: String(N), startX: NORM_0_4, endX: NORM_0_8, color: "#a6d3f7", labelColor: "#4b5563" },
+          { label: "hard", startX: NORM_0_8, endX: NORM_1_0, color: "#86c5f7", labelColor: "#4b5563" },
+          { label: N + "/" + N_plus_1, startX: NORM_1_0, endX: NORM_1_2, color: "#d1dce6", labelColor: "#4b5563" },
+          { label: "soft", startX: NORM_1_2, endX: 1.0, color: "#bbdefa", labelColor: "#4b5563" }
+        ];
 
-      // Bar Range: N-0.6 to N+0.8 
-      const N_START = N - 0.6;
-      const N_END = N + 0.8;
+        graphCtx.strokeStyle = "#4b5563";
+        graphCtx.lineWidth = 1;
 
-      // Calculate normalized position X (0.0 to 1.0) relative to the start point N_START
-      const X_NORM = (gradeValue - N_START) / TOTAL_SPAN;
+        segments.forEach(function (segment) {
+          const startPixel = segment.startX * logicalWidth;
+          const width = (segment.endX - segment.startX) * logicalWidth;
+          const centerX = startPixel + width / 2;
 
-      // --- 2. Define Segments based on X-axis (0.0 to 1.0) ---
-      // Normalized boundary positions (multipliers of 1/1.4):
-      const NORM_0_2 = 0.2 / TOTAL_SPAN; // N-0.4
-      const NORM_0_4 = 0.4 / TOTAL_SPAN; // N-0.2 (Start of main N segment)
-      const NORM_0_6 = 0.6 / TOTAL_SPAN; // N.0 (Center of N-to-N+1 range)
-      const NORM_0_8 = 0.8 / TOTAL_SPAN; // N+0.2 (End of main N segment)
-      const NORM_1_0 = 1.0 / TOTAL_SPAN; // N+0.4
-      const NORM_1_2 = 1.2 / TOTAL_SPAN; // N+0.6
+          graphCtx.fillStyle = segment.color;
+          graphCtx.fillRect(startPixel, BAR_Y, width, BAR_HEIGHT);
 
-      const segments = [
-        // 1. Transition: N-0.6 to N-0.4 (0.2 units) - The (N-1)/N band
-        { label: `${N_minus_1}/${N}`, startX: 0.0, endX: NORM_0_2, color: '#d1dce6', labelColor: '#4b5563' },
-        // 2. Soft (N): N-0.4 to N-0.2 (0.2 units)
-        { label: "soft", startX: NORM_0_2, endX: NORM_0_4, color: '#bbdefa', labelColor: '#4b5563' },
-        // 3. N: N-0.2 to N+0.2 (0.4 units) - The main grade band
-        { label: `${N}`, startX: NORM_0_4, endX: NORM_0_8, color: '#a6d3f7', labelColor: '#4b5563' },
-        // 4. Hard (N): N+0.2 to N+0.4 (0.2 units)
-        { label: "hard", startX: NORM_0_8, endX: NORM_1_0, color: '#86c5f7', labelColor: '#4b5563' },
-        // 5. N/(N+1): N+0.4 to N+0.6 (0.2 units)
-        { label: `${N}/${N_plus_1}`, startX: NORM_1_0, endX: NORM_1_2, color: '#d1dce6', labelColor: '#4b5563' },
-        // 6. Soft (N+1): N+0.6 to N+0.8 (0.2 units)
-        { label: "soft", startX: NORM_1_2, endX: 1.0, color: '#bbdefa', labelColor: '#4b5563' }
-      ];
+          graphCtx.fillStyle = segment.labelColor;
+          graphCtx.font = "bold 16px 'Barlow', sans-serif";
+          graphCtx.textAlign = "center";
+          graphCtx.textBaseline = "middle";
+          graphCtx.fillText(segment.label, centerX, BAR_Y + BAR_HEIGHT / 2);
 
-      // --- 3. Draw the Segments (Bar) ---
-      ctx.strokeStyle = '#4b5563'; // gray-600
-      ctx.lineWidth = 1;
+          graphCtx.strokeStyle = "#4b5563";
+          graphCtx.strokeRect(startPixel, BAR_Y, width, BAR_HEIGHT);
+        });
 
-      segments.forEach(segment => {
-        const startPixel = segment.startX * LOGICAL_WIDTH;
-        const width = (segment.endX - segment.startX) * LOGICAL_WIDTH;
-        const centerX = startPixel + width / 2;
+        graphCtx.fillStyle = "#1f2937";
+        graphCtx.textAlign = "center";
+        graphCtx.textBaseline = "top";
 
-        // Draw the colored segment
-        ctx.fillStyle = segment.color;
-        ctx.fillRect(startPixel, BAR_Y, width, BAR_HEIGHT);
+        const drawTick = function (normalizedX, gradeOffset) {
+          let pixelX = normalizedX * logicalWidth;
+          const gradeLabel = (N_START + gradeOffset).toFixed(1);
+          let textAlign = "center";
 
-        // Draw the segment label text
-        ctx.fillStyle = segment.labelColor;
-        ctx.font = 'bold 16px Inter';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(segment.label, centerX, BAR_Y + BAR_HEIGHT / 2);
+          if (normalizedX < 0.01) {
+            textAlign = "left";
+            pixelX += 2;
+          } else if (normalizedX > 0.99) {
+            textAlign = "right";
+            pixelX -= 2;
+          }
 
-        // Draw segment boundary lines
-        ctx.strokeStyle = '#4b5563';
-        ctx.strokeRect(startPixel, BAR_Y, width, BAR_HEIGHT);
-      });
+          graphCtx.font = "bold 16px 'Barlow', sans-serif";
+          graphCtx.textAlign = textAlign;
+          graphCtx.fillText(gradeLabel, pixelX, BAR_Y + BAR_HEIGHT + 10);
+        };
 
-      // --- 4. Draw the Major Tick Marks (Boundaries and Integer N) ---
-      ctx.fillStyle = '#1f2937'; // gray-800
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
+        drawTick(0.0, 0.0);
+        drawTick(NORM_0_2, 0.2);
+        drawTick(NORM_0_4, 0.4);
+        drawTick(NORM_0_6, 0.6);
+        drawTick(NORM_0_8, 0.8);
+        drawTick(NORM_1_0, 1.0);
+        drawTick(NORM_1_2, 1.2);
+        drawTick(1.0, 1.4);
 
-      // Function to draw tick mark and label
-      const drawTick = (normalizedX, gradeOffset) => {
-        let pixelX = normalizedX * LOGICAL_WIDTH;
-        // Display the precise decimal boundary value (e.g., 7.0)
-        let gradeLabel = (N_START + gradeOffset).toFixed(1);
-        let textAlign = 'center';
+        const markerX = X_NORM * logicalWidth;
 
-        // Adjust alignment for edges to prevent clipping
-        if (normalizedX < 0.01) {
-          textAlign = 'left';
-          pixelX += 2; // slight shift right
-        } else if (normalizedX > 0.99) {
-          textAlign = 'right';
-          pixelX -= 2; // slight shift left
+        graphCtx.beginPath();
+        graphCtx.strokeStyle = "#000000";
+        graphCtx.lineWidth = 3;
+        graphCtx.moveTo(markerX, BAR_Y - 10);
+        graphCtx.lineTo(markerX, BAR_Y + BAR_HEIGHT + 10);
+        graphCtx.stroke();
+        graphCtx.closePath();
+
+        graphCtx.fillStyle = "#000000";
+        graphCtx.font = "bold 20px 'Barlow', sans-serif";
+        graphCtx.textBaseline = "bottom";
+
+        let labelX = markerX;
+        if (markerX < 50) {
+          graphCtx.textAlign = "left";
+          labelX = markerX + 5;
+        } else if (markerX > logicalWidth - 50) {
+          graphCtx.textAlign = "right";
+          labelX = markerX - 5;
+        } else {
+          graphCtx.textAlign = "center";
         }
 
-        // All ticks are standard size and placed below the bar
-        ctx.font = 'bold 16px Inter';
-        ctx.textAlign = textAlign;
+        graphCtx.fillText(gradeValue.toFixed(2), labelX, BAR_Y - 10);
 
-        let yPos = BAR_Y + BAR_HEIGHT + 10;
-
-        ctx.fillText(gradeLabel, pixelX, yPos);
-      };
-
-      // Boundary Ticks
-      drawTick(0.0, 0.0); // N-0.6
-      drawTick(NORM_0_2, 0.2); // N-0.4
-      drawTick(NORM_0_4, 0.4); // N-0.2
-      drawTick(NORM_0_6, 0.6);
-      drawTick(NORM_0_8, 0.8); // N+0.2
-      drawTick(NORM_1_0, 1.0); // N+0.4
-      drawTick(NORM_1_2, 1.2); // N+0.6
-      drawTick(1.0, 1.4); // N+0.8
-
-
-      // --- 5. Draw the Vertical Marker for gradeValue ---
-
-      // Calculate the pixel position of the actual gradeValue using X_NORM
-      const markerX = X_NORM * LOGICAL_WIDTH;
-
-      // Draw the vertical line marker
-      ctx.beginPath();
-      ctx.strokeStyle = '#000000'; // Black line
-      ctx.lineWidth = 3;
-      ctx.moveTo(markerX, BAR_Y - 10); // Start slightly above the bar
-      ctx.lineTo(markerX, BAR_Y + BAR_HEIGHT + 10); // End slightly below the bar
-      ctx.stroke();
-      ctx.closePath();
-
-      // Draw the label for the gradeValue
-      ctx.fillStyle = '#000000';
-      ctx.font = 'bold 20px Inter';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-
-      // Determine label position to avoid clipping
-      let labelX = markerX;
-      // Adjust if too close to the left edge
-      if (markerX < 50) {
-        ctx.textAlign = 'left';
-        labelX = markerX + 5;
-      }
-      // Adjust if too close to the right edge
-      else if (markerX > LOGICAL_WIDTH - 50) {
-        ctx.textAlign = 'right';
-        labelX = markerX - 5;
-      } else {
-        ctx.textAlign = 'center';
+        graphCtx.beginPath();
+        graphCtx.arc(markerX, BAR_Y + BAR_HEIGHT, 5, 0, Math.PI * 2);
+        graphCtx.fillStyle = "#000000";
+        graphCtx.fill();
+        graphCtx.closePath();
       }
 
+      function gradeIt() {
+        const parsed = parseClimbString(climbString.value);
 
-      // Draw the grade label above the bar
-      ctx.fillText(`${gradeValue.toFixed(2)}`, labelX, BAR_Y - 10);
+        if (parsed.status === "empty") {
+          climbString.classList.remove("error");
+          validationHint.textContent = "";
+          resultContainer.classList.add("noresult");
+          output.innerHTML = "";
+          lastValidGrade = null;
+          clearGradeGraph();
+          saveButton.disabled = true;
+          shareButton.disabled = true;
+          return null;
+        }
 
-      // Draw a small circle at the base of the marker for visual emphasis
-      ctx.beginPath();
-      ctx.arc(markerX, BAR_Y + BAR_HEIGHT, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#000000';
-      ctx.fill();
-      ctx.closePath();
-    }
+        if (parsed.status === "error") {
+          climbString.classList.add("error");
+          validationHint.textContent = parsed.message;
+          resultContainer.classList.add("noresult");
+          saveButton.disabled = true;
+          shareButton.disabled = true;
+          return null;
+        }
 
+        const rawResult = solveTokens(parsed.tokens);
+        if (!Number.isFinite(rawResult)) {
+          climbString.classList.add("error");
+          validationHint.textContent = "Unable to compute grade for this input.";
+          resultContainer.classList.add("noresult");
+          saveButton.disabled = true;
+          shareButton.disabled = true;
+          return null;
+        }
 
-    function updateClimbList() {
-      // Clear existing list items before adding new ones
-      while (climbListUL.firstChild) {
-        climbListUL.removeChild(climbListUL.firstChild);
+        const rounded = Math.round(rawResult * 100) / 100;
+        climbString.classList.remove("error");
+        validationHint.textContent = "";
+        resultContainer.classList.remove("noresult");
+        output.innerHTML = translateGradeValue(rounded) + " <span>" + rounded.toFixed(2) + "</span>";
+        lastValidGrade = rounded;
+        updateGradeGraph(rounded);
+        saveButton.disabled = false;
+        shareButton.disabled = false;
+        return rounded;
       }
 
-      // Loop through the climb list and add items to the list
-      ewbankClimbList.forEach(function (climb, index) {
-        // Create the input field
-        let nameInput = document.createElement("input");
-        nameInput.type = "text";
-        nameInput.value = climb.name || ""; // Use climb.name or an empty string
-        nameInput.classList.add("listName");
-
-        let listItem = document.createElement("li");
-        let climbText = document.createTextNode(" " + climb.climbString + " = " + climb.grade + " [" + climb.sliderG + ".." + climb.sliderN + "]");
-        // Create the copy to inpiut button
-        let copyButton = document.createElement("button");
-        copyButton.textContent = "<";
-        copyButton.value = climb.climbString + "|" + climb.sliderN + "|" + climb.sliderG;
-        copyButton.addEventListener("click", function (event) {
-          const button = event.target;
-          let climb = button.value.split("|");
-          climbString.value = climb[0];
-          sliderN.value = climb[1];
-          sliderG.value = climb[2];
-          sliderOutputG.textContent = "Good rest change: " + sliderG.value;
-          sliderOutputN.textContent = "No rest change: " + sliderN.value;
-          gradeIt();
-          graphIt();
+      function graphIt() {
+        if (typeof Chart === "undefined" || !ctx) {
+          return;
+        }
+        if (graph) {
+          graph.destroy();
+        }
+        const quadraticData = [[], [], [], []];
+        const restOptions = ["N", "B", "M", "G"];
+        for (let i = 0; i < restOptions.length; i++) {
+          const rest = restOptions[i];
+          for (let x = -8; x <= 8; x += 0.5) {
+            quadraticData[i].push({ x: x, y: addTwoEwbank(0, rest, x) });
+          }
+        }
+        graph = new Chart(ctx, {
+          type: "line",
+          data: {
+            datasets: [
+              { label: "No Rest", data: quadraticData[0], borderColor: "#0000FF", fill: false, pointRadius: 2 },
+              { label: "Bad Rest", data: quadraticData[1], borderColor: "#0080FF", fill: false, pointRadius: 2 },
+              { label: "Moderate Rest", data: quadraticData[2], borderColor: "#4682B4", fill: false, pointRadius: 2 },
+              { label: "Good Rest", data: quadraticData[3], borderColor: "#5F9EA0", fill: false, pointRadius: 2 }
+            ]
+          },
+          options: {
+            animation: false,
+            scales: {
+              x: {
+                type: "linear",
+                position: "bottom",
+                title: { display: true, text: "Relative second grade" },
+                min: -8,
+                max: 8
+              },
+              y: {
+                type: "linear",
+                position: "left",
+                title: { display: true, text: "Relative result grade" }
+              }
+            }
+          }
         });
-        // Create the delete button
-        let deleteButton = document.createElement("button");
-        deleteButton.textContent = "X";
-        deleteButton.className = "delete";
-        deleteButton.addEventListener("click", function () {
-          console.log("deleting: ", ewbankClimbList[index]);
-          ewbankClimbList.splice(index, 1); // Remove the item from the array
-          localStorage.setItem("ewbankClimbList", JSON.stringify(ewbankClimbList)); // Update local storage
-          updateClimbList(); // Re-render the list
+      }
+
+      function updateClimbList() {
+        while (climbListUL.firstChild) {
+          climbListUL.removeChild(climbListUL.firstChild);
+        }
+
+        ewbankClimbList.forEach(function (climb, index) {
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.value = climb.name || "";
+          nameInput.placeholder = "Climb name";
+          nameInput.classList.add("listName");
+          nameInput.setAttribute("aria-label", "Climb name");
+
+          const listItem = document.createElement("li");
+          const gradeDisplay = Number.isFinite(Number(climb.grade))
+            ? Number(climb.grade).toFixed(2)
+            : String(climb.grade);
+          const climbText = document.createTextNode(
+            " " + climb.climbString + " = " + gradeDisplay + " [" + climb.sliderG + ".." + climb.sliderN + "]"
+          );
+
+          const copyButton = document.createElement("button");
+          copyButton.type = "button";
+          copyButton.textContent = "<";
+          copyButton.title = "Load climb into calculator";
+          copyButton.setAttribute("aria-label", "Load climb into calculator");
+          copyButton.addEventListener("click", function () {
+            climbString.value = climb.climbString;
+            sliderN.value = climb.sliderN;
+            sliderG.value = climb.sliderG;
+            updateSliderLabels();
+            gradeIt();
+            graphIt();
+          });
+
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.textContent = "X";
+          deleteButton.title = "Delete climb";
+          deleteButton.setAttribute("aria-label", "Delete climb");
+          deleteButton.className = "delete";
+          deleteButton.addEventListener("click", function () {
+            ewbankClimbList.splice(index, 1);
+            saveClimbListToStorage();
+            updateClimbList();
+          });
+
+          const climbDetailsWrapper = document.createElement("div");
+          climbDetailsWrapper.className = "climb-details";
+          climbDetailsWrapper.appendChild(climbText);
+          climbDetailsWrapper.appendChild(deleteButton);
+
+          listItem.appendChild(copyButton);
+          listItem.appendChild(nameInput);
+          listItem.appendChild(climbDetailsWrapper);
+
+          climbListUL.appendChild(listItem);
+
+          const persistName = function () {
+            ewbankClimbList[index].name = nameInput.value;
+            saveClimbListToStorage();
+          };
+          nameInput.addEventListener("input", persistName);
+          nameInput.addEventListener("blur", persistName);
+          nameInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+              nameInput.blur();
+            }
+          });
         });
+      }
 
-        let climbDetailsWrapper = document.createElement("div");
-        climbDetailsWrapper.className = "climb-details";
-        climbDetailsWrapper.appendChild(climbText);
-        climbDetailsWrapper.appendChild(deleteButton);
-
-        listItem.appendChild(copyButton);
-        listItem.appendChild(nameInput);
-        listItem.appendChild(climbDetailsWrapper);
-
-        climbListUL.appendChild(listItem);
-
-        // Add the listener for tab out (blur event)
-        nameInput.addEventListener("blur", function () {
-          // Update the climb object in the array
-          ewbankClimbList[index].name = nameInput.value;
-          // Update local storage with the modified array
-          localStorage.setItem("ewbankClimbList", JSON.stringify(ewbankClimbList));
-        });
+      /**************************************
+        Event Listeners
+      **************************************/
+      climbString.addEventListener("input", function () {
+        gradeIt();
       });
-    }
 
-    /**************************************
-      On Load Event
-    **************************************/
-    document.addEventListener("DOMContentLoaded", function () {
-      // check url for data
-      const urlParams = new URLSearchParams(window.location.search);
-      const encodedClimbs = urlParams.get('data');
-      const urlN = urlParams.get('sliderN');
-      const urlG = urlParams.get('sliderG');
-      if (encodedClimbs) {
+      saveButton.addEventListener("click", function () {
+        const grade = gradeIt();
+        if (grade === null) {
+          showActionFeedback("Enter a valid climb before saving.", true);
+          return;
+        }
+        ewbankClimbList.push({
+          climbString: climbString.value.trim(),
+          sliderN: sliderN.value,
+          sliderG: sliderG.value,
+          grade: grade
+        });
+        if (saveClimbListToStorage()) {
+          updateClimbList();
+          showActionFeedback("Saved!", false);
+        } else {
+          showActionFeedback("Could not save to local storage.", true);
+        }
+      });
+
+      sliderN.addEventListener("input", function () {
+        if (sliderN.valueAsNumber < sliderG.valueAsNumber) {
+          sliderG.value = sliderN.value;
+        }
+        updateSliderLabels();
+        gradeIt();
+        graphIt();
+      });
+
+      sliderG.addEventListener("input", function () {
+        if (sliderG.valueAsNumber > sliderN.valueAsNumber) {
+          sliderN.value = sliderG.value;
+        }
+        updateSliderLabels();
+        gradeIt();
+        graphIt();
+      });
+
+      resetSlidersButton.addEventListener("click", function () {
+        sliderN.value = String(DEFAULT_SLIDER_N);
+        sliderG.value = String(DEFAULT_SLIDER_G);
+        updateSliderLabels();
+        gradeIt();
+        graphIt();
+      });
+
+      collapsible.addEventListener("click", function () {
+        const isOpen = calibrationPanel.classList.toggle("show");
+        this.classList.toggle("active", isOpen);
+        this.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      shareButton.addEventListener("click", function () {
+        const grade = gradeIt();
+        if (grade === null) {
+          showActionFeedback("Enter a valid climb before sharing.", true);
+          return;
+        }
+
+        const encodedClimbString = encodeShareData(climbString.value.trim());
+        const baseUrl = window.location.href.split("?")[0];
+        let shortenedUrl = baseUrl + "?data=" + encodedClimbString;
+        if (sliderN.valueAsNumber !== DEFAULT_SLIDER_N || sliderG.valueAsNumber !== DEFAULT_SLIDER_G) {
+          shortenedUrl += "&sliderN=" + encodeURIComponent(sliderN.valueAsNumber)
+            + "&sliderG=" + encodeURIComponent(sliderG.valueAsNumber);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shortenedUrl)
+            .then(function () {
+              showActionFeedback("URL copied to clipboard!", false);
+            })
+            .catch(function () {
+              showActionFeedback("Failed to copy URL.", true);
+            });
+        } else {
+          const textArea = document.createElement("textarea");
+          textArea.value = shortenedUrl;
+          document.body.appendChild(textArea);
+          textArea.select();
+          try {
+            const ok = document.execCommand("copy");
+            showActionFeedback(ok ? "URL copied to clipboard!" : "Failed to copy URL.", !ok);
+          } catch (_err) {
+            showActionFeedback("Failed to copy URL.", true);
+          }
+          document.body.removeChild(textArea);
+        }
+      });
+
+      restoreBenchmarksButton.addEventListener("click", function () {
+        const defaults = createDefaultBenchmarks();
+        const existingKeys = new Set(ewbankClimbList.map(function (item) {
+          return item.climbString;
+        }));
+        let restoredCount = 0;
+        defaults.forEach(function (item) {
+          if (!existingKeys.has(item.climbString)) {
+            ewbankClimbList.push(item);
+            restoredCount++;
+          }
+        });
+        if (restoredCount > 0) {
+          saveClimbListToStorage();
+          updateClimbList();
+          showListFeedback("Restored " + restoredCount + " default benchmark(s).", false);
+        } else {
+          showListFeedback("All default benchmarks are already present.", false);
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        if (resizeTimer) {
+          clearTimeout(resizeTimer);
+        }
+        resizeTimer = setTimeout(function () {
+          if (lastValidGrade !== null) {
+            updateGradeGraph(lastValidGrade);
+          }
+        }, 100);
+      });
+
+      /**************************************
+        On Load Event
+      **************************************/
+      document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const encodedClimbs = urlParams.get("data");
+        const urlN = urlParams.get("sliderN");
+        const urlG = urlParams.get("sliderG");
+
+        if (urlN !== null) {
+          sliderN.value = String(clampSliderValue(urlN, Number(sliderN.min), Number(sliderN.max), DEFAULT_SLIDER_N));
+        }
+        if (urlG !== null) {
+          sliderG.value = String(clampSliderValue(urlG, Number(sliderG.min), Number(sliderG.max), DEFAULT_SLIDER_G));
+        }
+        if (sliderG.valueAsNumber > sliderN.valueAsNumber) {
+          sliderG.value = sliderN.value;
+        }
+        updateSliderLabels();
+
+        if (encodedClimbs) {
+          try {
+            const climbFromURL = decodeShareData(encodedClimbs);
+            if (typeof climbFromURL === "string") {
+              climbString.value = climbFromURL;
+            }
+          } catch (_err) {
+            showActionFeedback("Invalid shared URL data.", true);
+          }
+        }
+
+        const defaultBenchmarks = createDefaultBenchmarks();
         try {
-          const climbFromURL = JSON.parse(atob(encodedClimbs)); // Base64 decode
-          climbString.value = climbFromURL;
-          if (urlN) {
-            sliderN.value = urlN;
-            sliderOutputN.textContent = "No rest change: " + sliderN.value;
-          }
-          if (urlG) {
-            sliderG.value = urlG;
-            sliderOutputG.textContent = "Good rest change: " + sliderG.value;
-          }
-          gradeIt();
-        } catch (error) {
-          console.error("Invalid URL parameters:", error);
+          const stored = JSON.parse(localStorage.getItem("ewbankClimbList"));
+          ewbankClimbList = Array.isArray(stored) ? stored : defaultBenchmarks;
+        } catch (_err) {
+          ewbankClimbList = defaultBenchmarks;
         }
-      }
-      // initial climb beanchmarks
-      let beanchmarks = [
-        {
-          'climbString': '32 G V13 B 35 G 27',
-          'grade': 37.86,
-          'name': "Bibliographie 9b+",
-          'sliderG': "1.75",
-          'sliderN': "2.5",
-        },
-        {
-          'climbString': '27 N V9.5 M 27',
-          'grade': 33.03,
-          'name': "Le Minimum 8c",
-          'sliderG': "1.75",
-          'sliderN': "2.5",
-        },
-        {
-          'climbString': '28 N V7 M 25',
-          'grade': 31.53,
-          'name': "Centripetal Force 32",
-          'sliderG': "1.75",
-          'sliderN': "2.5",
-        },
-        {
-          'climbString': '25 N V10 G 27',
-          'grade': 32.93,
-          'name': "Paint it Black 33",
-          'sliderG': "1.75",
-          'sliderN': "2.5",
-        },
-        {
-          'climbString': '26 N 24 G V7 N V5 B V4.5 M 26',
-          'grade': 32.78,
-          'name': "Kaz's Project 32",
-          'sliderG': "1.8",
-          'sliderN': "3",
-        },
-        {
-          'climbString': 'V7 N 26 M 25 N V6',
-          'grade': 31.93,
-          'name': "Godspeed 31",
-          'sliderG': "1.5",
-          'sliderN': "2.5",
-        },
-        {
-          'climbString': '35 B 29 B V10 M V11 M 29',
-          'grade': 38.00,
-          'name': "The End Is the Beginning Is the End 38",
-          'sliderG': "2",
-          'sliderN': "3",
-        },
-        {
-          'climbString': '24 B 22 M 24',
-          'grade': 27.08,
-          'name': "Bolt No Chaser 27",
-          'sliderG': "1.75",
-          'sliderN': "3",
-        },
-        {
-          'climbString': 'V6 B 24 B V5.5 M 23',
-          'grade': 30.47,
-          'name': "Nosferatu 30",
-          'sliderG': "1.75",
-          'sliderN': "2.5",
-        }
-      ];
-      // Retrieve the climb list from local storage
-      ewbankClimbList = JSON.parse(localStorage.getItem("ewbankClimbList")) || beanchmarks;
-      updateClimbList();
-      graphIt()
-    });
+
+        gradeIt();
+        updateClimbList();
+        graphIt();
+      });
+    })();
   </script>
+</body>
+
+</html>
