@@ -453,6 +453,30 @@
       "expectedLabel": "28"
     },
     {
+      "name": "Single Ewbank grade (25)",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25",
+      "expectStatus": "ok",
+      "expectedGrade": 25.00,
+      "expectedLabel": "25"
+    },
+    {
+      "name": "Single decimal Ewbank grade (25.8)",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "25.8",
+      "expectStatus": "ok",
+      "expectedGrade": 25.80,
+      "expectedLabel": "26.soft"
+    },
+    {
+      "name": "Single decimal Ewbank grade (24.5)",
+      "category": "Formatting & Grade Boundaries",
+      "climbString": "24.5",
+      "expectStatus": "ok",
+      "expectedGrade": 24.50,
+      "expectedLabel": "24/25"
+    },
+    {
       "name": "Empty input",
       "category": "Invalid & Edge Cases",
       "climbString": "",
@@ -516,12 +540,6 @@
       "name": "Out-of-range V-grade in sequence (25 G V25)",
       "category": "Invalid & Edge Cases",
       "climbString": "25 G V25",
-      "expectStatus": "error"
-    },
-    {
-      "name": "Lone Ewbank number (25)",
-      "category": "Invalid & Edge Cases",
-      "climbString": "25",
       "expectStatus": "error"
     },
     {

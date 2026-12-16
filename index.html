@@ -223,7 +223,19 @@
 
     footer img {
       width: 200px;
-      margin: 30px auto 100px auto;
+      margin: 20px auto 80px auto;
+    }
+    .footer_list {
+      margin: 20px auto 20px auto;
+      display: block;
+    }
+    p.footer_list a{
+      padding-bottom: 30px;
+      color: #f1f1f1;
+      text-transform: uppercase;
+      background-color: black;
+      width: 100%;
+      display: block;
     }
 
     /* Mobile Styles */
@@ -248,8 +260,8 @@
         the type of rest.
         <br /> [ N = no rest, B = bad rest, M = medium rest, G = good rest ].
       </div>
-      <label for="input">Climb sections or V-grade:</label>
-      <input type="text" id="input" name="input" placeholder="e.g. 25 N 25 G V6 or V8">
+      <label for="input">Climb sections or single grade:</label>
+      <input type="text" id="input" name="input" placeholder="e.g. 25 N 25 G V6, V8, or 25.8">
       <div id="validationHint" role="alert" aria-live="polite"></div>
       <div class="controls-row">
         <button type="button" id="shareURL" disabled>Share</button>
@@ -286,14 +298,15 @@
     <div class="column">
       <div class="list-header">
         <h3>Benchmarks and saved climbs</h3>
-        <button type="button" id="restoreBenchmarks">Restore default benchmarks</button>
       </div>
       <span id="listFeedback" role="status" aria-live="polite"></span>
       <ul id="climbList"></ul>
     </div>
   </div>
   <footer>
-    <img src="chb-logo-white.svg" alt="chb logo">
+    <img src="chb-logo-white.svg" alt="chb logo" class="footer_list">
+    <button type="button" id="restoreBenchmarks" class="footer_list">Restore default benchmarks</button>
+    <p class="footer_list"><a href="tests.html" alt="Tests">Test Cases</a></p>
   </footer>
   <script>
     (function () {
@@ -488,14 +501,13 @@
         }
 
         const trimmed = inputString.trim();
-        const loneVRegex = /^V\d+(?:\.\d+)?$/i;
         const gradePat = "(?:V\\d+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)";
-        const climbRegex = new RegExp("^" + gradePat + "(?:\\s*[NBMG]\\s*" + gradePat + ")+$", "i");
+        const climbRegex = new RegExp("^" + gradePat + "(?:\\s*[NBMG]\\s*" + gradePat + ")*$", "i");
 
-        if (!loneVRegex.test(trimmed) && !climbRegex.test(trimmed)) {
+        if (!climbRegex.test(trimmed)) {
           return {
             status: "error",
-            message: "Enter at least two grades separated by N, B, M, or G (or a single V-grade from V0 to V20)."
+            message: "Enter one or more Ewbank or V-grades (V0–V20) separated by N, B, M, or G."
           };
         }
 
