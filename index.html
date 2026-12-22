@@ -20,6 +20,61 @@
     href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@400;700&family=Rubik:wght@300;400;500;900&display=swap">
 
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-hover: #f3f4f6;
+      --panel-bg: #f3f4f6;
+      --collapsible-bg: #ebe9e9;
+      --collapsible-hover: #e2e0e0;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-subtle: #6b7280;
+      --border: #d1d5db;
+      --divider: #e5e7eb;
+      --accent: #1d4ed8;
+      --error-border: #dc2626;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+      --success-text: #15803d;
+      --load-hover-bg: #dcfce7;
+      --load-hover-border: #86efac;
+      --delete-text: #991b1b;
+      --delete-hover-bg: #fee2e2;
+      --delete-hover-border: #fca5a5;
+      --footer-bg: #111827;
+      --footer-border: transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-hover: #334155;
+        --panel-bg: #1e293b;
+        --collapsible-bg: #263348;
+        --collapsible-hover: #334155;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --text-subtle: #94a3b8;
+        --border: #475569;
+        --divider: #334155;
+        --accent: #60a5fa;
+        --error-border: #f87171;
+        --error-bg: #450a0a;
+        --error-text: #fca5a5;
+        --success-text: #4ade80;
+        --load-hover-bg: #14532d;
+        --load-hover-border: #22c55e;
+        --delete-text: #fca5a5;
+        --delete-hover-bg: #450a0a;
+        --delete-hover-border: #ef4444;
+        --footer-bg: #020617;
+        --footer-border: #1e293b;
+      }
+    }
+
     *,
     *::before,
     *::after {
@@ -30,8 +85,8 @@
       text-align: left;
       margin: 0;
       font-family: 'Barlow', sans-serif;
-      color: #111827;
-      background-color: #fafafa;
+      color: var(--text);
+      background-color: var(--bg);
       line-height: 1.5;
       min-height: 100vh;
       display: flex;
@@ -95,15 +150,15 @@
       font-size: 0.95rem;
       padding: 8px 14px;
       min-height: 40px;
-      border: 1px solid #d1d5db;
+      border: 1px solid var(--border);
       border-radius: 4px;
-      background-color: #ffffff;
-      color: #111827;
+      background-color: var(--surface);
+      color: var(--text);
       cursor: pointer;
     }
 
     button:hover:not(:disabled) {
-      background-color: #f3f4f6;
+      background-color: var(--surface-hover);
     }
 
     button:disabled {
@@ -118,23 +173,28 @@
       width: 100%;
       padding: 10px 12px;
       margin-top: 6px;
-      border: 1px solid #d1d5db;
+      border: 1px solid var(--border);
       border-radius: 4px;
-      background-color: #ffffff;
-      color: #111827;
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    #input::placeholder,
+    .listName::placeholder {
+      color: var(--text-subtle);
     }
 
     #input.error,
     .error {
-      border: 2px solid #dc2626;
-      background-color: #fef2f2;
+      border: 2px solid var(--error-border);
+      background-color: var(--error-bg);
     }
 
     input[type="range"] {
       width: 100%;
       height: 32px;
       margin: 4px 0 8px;
-      accent-color: #1d4ed8;
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
@@ -144,7 +204,7 @@
     }
 
     #validationHint {
-      color: #b91c1c;
+      color: var(--error-text);
       font-size: 0.9em;
       min-height: 1.2em;
       margin-top: 4px;
@@ -160,13 +220,13 @@
 
     #actionFeedback,
     #listFeedback {
-      color: #15803d;
+      color: var(--success-text);
       font-size: 0.9em;
     }
 
     #actionFeedback.is-error,
     #listFeedback.is-error {
-      color: #b91c1c;
+      color: var(--error-text);
     }
 
     #result {
@@ -185,7 +245,7 @@
     }
 
     #output span {
-      color: #6b7280;
+      color: var(--text-subtle);
       font-size: 0.7em;
       font-weight: 400;
       font-style: italic;
@@ -196,7 +256,7 @@
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.3s ease-out, padding 0.3s ease-out;
-      background-color: #f3f4f6;
+      background-color: var(--panel-bg);
       border-radius: 0 0 4px 4px;
     }
 
@@ -208,7 +268,7 @@
     .collapsible {
       width: 100%;
       text-align: left;
-      border: 1px solid #d1d5db;
+      border: 1px solid var(--border);
       border-radius: 4px;
       padding: 10px 14px;
       cursor: pointer;
@@ -216,7 +276,8 @@
       align-items: center;
       justify-content: space-between;
       margin-top: 20px;
-      background-color: #ebe9e9;
+      background-color: var(--collapsible-bg);
+      color: var(--text);
       font-family: 'Barlow Semi Condensed', sans-serif;
       text-transform: uppercase;
       font-size: 1em;
@@ -229,7 +290,7 @@
     }
 
     .collapsible:hover:not(:disabled) {
-      background-color: #e2e0e0;
+      background-color: var(--collapsible-hover);
     }
 
     .collapsible .chevron {
@@ -258,7 +319,7 @@
     ul li {
       list-style: none;
       padding: 10px 0;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--divider);
     }
 
     ul li:last-child {
@@ -278,10 +339,10 @@
       font-size: 1rem;
       padding: 8px 10px;
       min-height: 40px;
-      border: 1px solid #d1d5db;
+      border: 1px solid var(--border);
       border-radius: 4px;
-      background-color: #ffffff;
-      color: #111827;
+      background-color: var(--surface);
+      color: var(--text);
     }
 
     .climb-row button {
@@ -292,23 +353,23 @@
     }
 
     .climb-row button.load:hover {
-      background-color: #dcfce7;
-      border-color: #86efac;
+      background-color: var(--load-hover-bg);
+      border-color: var(--load-hover-border);
     }
 
     .climb-row button.delete {
-      color: #991b1b;
+      color: var(--delete-text);
     }
 
     .climb-row button.delete:hover {
-      background-color: #fee2e2;
-      border-color: #fca5a5;
+      background-color: var(--delete-hover-bg);
+      border-color: var(--delete-hover-border);
     }
 
     .climb-details {
       margin-top: 6px;
       font-size: 0.9rem;
-      color: #4b5563;
+      color: var(--text-muted);
       word-break: break-word;
     }
 
@@ -317,7 +378,8 @@
     }
 
     footer {
-      background-color: #111827;
+      background-color: var(--footer-bg);
+      border-top: 1px solid var(--footer-border);
       color: #f3f4f6;
       width: 100%;
       padding: 32px 16px;
@@ -509,6 +571,17 @@
       /**************************************
         Helpers
       **************************************/
+      /**
+       * Reports whether the user prefers a dark colour scheme.
+       *
+       * Checks the browser prefers-color-scheme media query and returns a
+       * boolean (false if matchMedia is unavailable). Used when choosing
+       * canvas colours for the grade bar and calibration chart.
+       */
+      function isDarkMode() {
+        return Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      }
+
       function showFeedback(element, message, isError, timerRefSetter, timerRefGetter) {
         if (!element) return;
         element.textContent = message;
@@ -815,8 +888,8 @@
        * Renders the grade band bar chart with a marker for the given value.
        *
        * Scales segment, tick, and marker font sizes down on narrow viewports
-       * so labels remain legible on mobile screens. Returns nothing and is
-       * called by gradeIt and the debounced window resize handler.
+       * and adapts palette colours for light or dark mode. Returns nothing
+       * and is called by gradeIt, resize, and colour-scheme change handlers.
        */
       function updateGradeGraph(gradeValue) {
         const canvas = document.getElementById("gradeGraph");
@@ -830,6 +903,11 @@
         const labelFontSize = isCompact ? 12 : 16;
         const markerFontSize = isCompact ? 16 : 20;
         const markerEdgeMargin = isCompact ? 35 : 50;
+        const dark = isDarkMode();
+        const strokeColor = dark ? "#64748b" : "#4b5563";
+        const labelColor = dark ? "#f1f5f9" : "#4b5563";
+        const tickColor = dark ? "#cbd5e1" : "#1f2937";
+        const markerColor = dark ? "#f8fafc" : "#000000";
 
         canvas.width = logicalWidth * dpr;
         canvas.height = CANVAS_HEIGHT * dpr;
@@ -853,15 +931,15 @@
         const NORM_1_2 = 1.2 / TOTAL_SPAN;
 
         const segments = [
-          { label: N_minus_1 + "/" + N, startX: 0.0, endX: NORM_0_2, color: "#d1dce6", labelColor: "#4b5563" },
-          { label: "soft", startX: NORM_0_2, endX: NORM_0_4, color: "#bbdefa", labelColor: "#4b5563" },
-          { label: String(N), startX: NORM_0_4, endX: NORM_0_8, color: "#a6d3f7", labelColor: "#4b5563" },
-          { label: "hard", startX: NORM_0_8, endX: NORM_1_0, color: "#86c5f7", labelColor: "#4b5563" },
-          { label: N + "/" + N_plus_1, startX: NORM_1_0, endX: NORM_1_2, color: "#d1dce6", labelColor: "#4b5563" },
-          { label: "soft", startX: NORM_1_2, endX: 1.0, color: "#bbdefa", labelColor: "#4b5563" }
+          { label: N_minus_1 + "/" + N, startX: 0.0, endX: NORM_0_2, color: dark ? "#334155" : "#d1dce6", labelColor: labelColor },
+          { label: "soft", startX: NORM_0_2, endX: NORM_0_4, color: dark ? "#1e3a5f" : "#bbdefa", labelColor: labelColor },
+          { label: String(N), startX: NORM_0_4, endX: NORM_0_8, color: dark ? "#1e40af" : "#a6d3f7", labelColor: labelColor },
+          { label: "hard", startX: NORM_0_8, endX: NORM_1_0, color: dark ? "#1d4ed8" : "#86c5f7", labelColor: labelColor },
+          { label: N + "/" + N_plus_1, startX: NORM_1_0, endX: NORM_1_2, color: dark ? "#334155" : "#d1dce6", labelColor: labelColor },
+          { label: "soft", startX: NORM_1_2, endX: 1.0, color: dark ? "#1e3a5f" : "#bbdefa", labelColor: labelColor }
         ];
 
-        graphCtx.strokeStyle = "#4b5563";
+        graphCtx.strokeStyle = strokeColor;
         graphCtx.lineWidth = 1;
 
         segments.forEach(function (segment) {
@@ -878,11 +956,11 @@
           graphCtx.textBaseline = "middle";
           graphCtx.fillText(segment.label, centerX, BAR_Y + BAR_HEIGHT / 2);
 
-          graphCtx.strokeStyle = "#4b5563";
+          graphCtx.strokeStyle = strokeColor;
           graphCtx.strokeRect(startPixel, BAR_Y, width, BAR_HEIGHT);
         });
 
-        graphCtx.fillStyle = "#1f2937";
+        graphCtx.fillStyle = tickColor;
         graphCtx.textAlign = "center";
         graphCtx.textBaseline = "top";
 
@@ -916,14 +994,14 @@
         const markerX = X_NORM * logicalWidth;
 
         graphCtx.beginPath();
-        graphCtx.strokeStyle = "#000000";
+        graphCtx.strokeStyle = markerColor;
         graphCtx.lineWidth = 3;
         graphCtx.moveTo(markerX, BAR_Y - 10);
         graphCtx.lineTo(markerX, BAR_Y + BAR_HEIGHT + 10);
         graphCtx.stroke();
         graphCtx.closePath();
 
-        graphCtx.fillStyle = "#000000";
+        graphCtx.fillStyle = markerColor;
         graphCtx.font = "bold " + markerFontSize + "px 'Barlow', sans-serif";
         graphCtx.textBaseline = "bottom";
 
@@ -942,7 +1020,7 @@
 
         graphCtx.beginPath();
         graphCtx.arc(markerX, BAR_Y + BAR_HEIGHT, 5, 0, Math.PI * 2);
-        graphCtx.fillStyle = "#000000";
+        graphCtx.fillStyle = markerColor;
         graphCtx.fill();
         graphCtx.closePath();
       }
@@ -997,9 +1075,9 @@
        * Draws the calibration curve chart using Chart.js.
        *
        * Plots relative result grades across all four rest types for the
-       * current slider values, using a taller aspect ratio on narrow
-       * screens so the curves stay legible. Returns nothing and is called
-       * on load, slider updates, loading a saved climb, and viewport resize.
+       * current slider values, adapting aspect ratio for narrow screens and
+       * palette colours for light or dark mode. Returns nothing and is called
+       * on load, slider updates, loading a climb, resize, and theme changes.
        */
       function graphIt() {
         if (typeof Chart === "undefined" || !ctx) {
@@ -1008,6 +1086,13 @@
         if (graph) {
           graph.destroy();
         }
+        const dark = isDarkMode();
+        const lineColors = dark
+          ? ["#60a5fa", "#38bdf8", "#2dd4bf", "#a7f3d0"]
+          : ["#0000FF", "#0080FF", "#4682B4", "#5F9EA0"];
+        const titleColor = dark ? "#e2e8f0" : "#374151";
+        const tickColor = dark ? "#cbd5e1" : "#4b5563";
+        const gridColor = dark ? "rgba(148, 163, 184, 0.2)" : "rgba(0, 0, 0, 0.1)";
         const quadraticData = [[], [], [], []];
         const restOptions = ["N", "B", "M", "G"];
         for (let i = 0; i < restOptions.length; i++) {
@@ -1020,27 +1105,36 @@
           type: "line",
           data: {
             datasets: [
-              { label: "No Rest", data: quadraticData[0], borderColor: "#0000FF", fill: false, pointRadius: 2 },
-              { label: "Bad Rest", data: quadraticData[1], borderColor: "#0080FF", fill: false, pointRadius: 2 },
-              { label: "Moderate Rest", data: quadraticData[2], borderColor: "#4682B4", fill: false, pointRadius: 2 },
-              { label: "Good Rest", data: quadraticData[3], borderColor: "#5F9EA0", fill: false, pointRadius: 2 }
+              { label: "No Rest", data: quadraticData[0], borderColor: lineColors[0], fill: false, pointRadius: 2 },
+              { label: "Bad Rest", data: quadraticData[1], borderColor: lineColors[1], fill: false, pointRadius: 2 },
+              { label: "Moderate Rest", data: quadraticData[2], borderColor: lineColors[2], fill: false, pointRadius: 2 },
+              { label: "Good Rest", data: quadraticData[3], borderColor: lineColors[3], fill: false, pointRadius: 2 }
             ]
           },
           options: {
             animation: false,
             aspectRatio: window.innerWidth < 600 ? 1.2 : 2,
+            plugins: {
+              legend: {
+                labels: { color: titleColor }
+              }
+            },
             scales: {
               x: {
                 type: "linear",
                 position: "bottom",
-                title: { display: true, text: "Relative second grade" },
+                title: { display: true, text: "Relative second grade", color: titleColor },
+                ticks: { color: tickColor },
+                grid: { color: gridColor },
                 min: -8,
                 max: 8
               },
               y: {
                 type: "linear",
                 position: "left",
-                title: { display: true, text: "Relative result grade" }
+                title: { display: true, text: "Relative result grade", color: titleColor },
+                ticks: { color: tickColor },
+                grid: { color: gridColor }
               }
             }
           }
@@ -1266,6 +1360,21 @@
           graphIt();
         }, 100);
       });
+
+      const darkModeQuery = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+      if (darkModeQuery) {
+        const handleThemeChange = function () {
+          if (lastValidGrade !== null) {
+            updateGradeGraph(lastValidGrade);
+          }
+          graphIt();
+        };
+        if (typeof darkModeQuery.addEventListener === "function") {
+          darkModeQuery.addEventListener("change", handleThemeChange);
+        } else if (typeof darkModeQuery.addListener === "function") {
+          darkModeQuery.addListener(handleThemeChange);
+        }
+      }
 
       /**************************************
         On Load Event
