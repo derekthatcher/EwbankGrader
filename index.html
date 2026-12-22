@@ -14,15 +14,28 @@
   <meta name="MobileOptimized" content="width" />
   <meta name="HandheldFriendly" content="true" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="32x32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@400;700&family=Rubik:wght@300;400;500;900&display=swap">
 
   <style>
-    @import url('https://fonts.googleapis.com/css?family=Barlow|Barlow+Semi+Condensed&display=swap');
-    @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;900&display=swap');
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
 
     body {
       text-align: left;
       margin: 0;
       font-family: 'Barlow', sans-serif;
+      color: #111827;
+      background-color: #fafafa;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     h1,
@@ -33,14 +46,15 @@
     h6 {
       text-transform: uppercase;
       font-family: 'Barlow Semi Condensed', sans-serif;
-      line-height: 1.8em;
+      line-height: 1.4;
       letter-spacing: 0.03em;
     }
 
     h1 {
       text-align: center;
-      margin-top: 5vh;
+      margin: 32px 16px 8px;
       font-family: 'Rubik', sans-serif;
+      font-size: 2rem;
     }
 
     h3 {
@@ -49,20 +63,19 @@
     }
 
     .container {
-      min-height: 80vh;
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
+      align-items: flex-start;
     }
 
     .column {
-      flex: 1;
-      padding: 50px;
-      box-sizing: border-box;
-    }
-
-    .error {
-      border: 2px solid red;
-      background-color: #ecafaf;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 32px 40px;
     }
 
     .noresult {
@@ -73,11 +86,24 @@
     label[for="sliderN"],
     label[for="sliderG"] {
       display: block;
-      margin-top: 10px;
+      margin-top: 12px;
+      font-weight: 600;
     }
 
     button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      min-height: 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      background-color: #ffffff;
+      color: #111827;
       cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #f3f4f6;
     }
 
     button:disabled {
@@ -85,39 +111,36 @@
       cursor: not-allowed;
     }
 
-    ul {
-      padding-left: 0;
+    #input {
+      line-height: 1.5;
+      font-family: inherit;
+      font-size: 1rem;
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      background-color: #ffffff;
+      color: #111827;
     }
 
-    ul li {
-      list-style: none;
-      margin-bottom: 8px;
+    #input.error,
+    .error {
+      border: 2px solid #dc2626;
+      background-color: #fef2f2;
     }
 
-    ul button {
-      border-radius: 0;
-      font-size: 1em;
-      padding: 1px 5px;
-      background: none;
-      border-width: 1px;
-      margin: 4px;
+    input[type="range"] {
+      width: 100%;
+      height: 32px;
+      margin: 4px 0 8px;
+      accent-color: #1d4ed8;
       cursor: pointer;
     }
 
-    ul button:hover {
-      background-color: #eaffd9;
-    }
-
-    ul button.delete:hover {
-      background-color: #ffd9d9;
-    }
-
-    #input {
-      line-height: 1.5em;
-      font-size: 1em;
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 4px;
+    canvas {
+      display: block;
+      max-width: 100%;
     }
 
     #validationHint {
@@ -151,29 +174,42 @@
       margin-bottom: 20px;
     }
 
+    #result h3 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    #output {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
     #output span {
-      color: #666;
+      color: #6b7280;
       font-size: 0.7em;
+      font-weight: 400;
       font-style: italic;
     }
 
-    #calibration {
-      padding: 0 18px;
+    .collapsible-panel {
+      padding: 0 16px;
       max-height: 0;
       overflow: hidden;
       transition: max-height 0.3s ease-out, padding 0.3s ease-out;
-      background-color: #f1f1f1;
+      background-color: #f3f4f6;
+      border-radius: 0 0 4px 4px;
     }
 
-    #calibration.show {
+    .collapsible-panel.show {
       max-height: 1500px;
-      padding: 12px 18px;
+      padding: 14px 16px;
     }
 
     .collapsible {
       width: 100%;
       text-align: left;
-      border: none;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
       padding: 10px 14px;
       cursor: pointer;
       display: flex;
@@ -186,6 +222,14 @@
       font-size: 1em;
       font-weight: bold;
       letter-spacing: 0.03em;
+    }
+
+    .collapsible:first-child {
+      margin-top: 0;
+    }
+
+    .collapsible:hover:not(:disabled) {
+      background-color: #e2e0e0;
     }
 
     .collapsible .chevron {
@@ -206,9 +250,66 @@
       margin-bottom: 8px;
     }
 
+    ul {
+      padding-left: 0;
+      margin: 0;
+    }
+
+    ul li {
+      list-style: none;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    ul li:last-child {
+      border-bottom: none;
+    }
+
+    .climb-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .listName {
+      flex: 1;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 8px 10px;
+      min-height: 40px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      background-color: #ffffff;
+      color: #111827;
+    }
+
+    .climb-row button {
+      flex-shrink: 0;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 6px 10px;
+    }
+
+    .climb-row button.load:hover {
+      background-color: #dcfce7;
+      border-color: #86efac;
+    }
+
+    .climb-row button.delete {
+      color: #991b1b;
+    }
+
+    .climb-row button.delete:hover {
+      background-color: #fee2e2;
+      border-color: #fca5a5;
+    }
+
     .climb-details {
-      margin-left: 28px;
-      font-size: 0.95em;
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: #4b5563;
+      word-break: break-word;
     }
 
     #resetSliders {
@@ -216,33 +317,79 @@
     }
 
     footer {
-      background-color: black;
-      text-align: center;
+      background-color: #111827;
+      color: #f3f4f6;
       width: 100%;
+      padding: 32px 16px;
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
     }
 
     footer img {
-      width: 200px;
-      margin: 20px auto 80px auto;
-    }
-    .footer_list {
-      margin: 20px auto 20px auto;
-      display: block;
-    }
-    p.footer_list a{
-      padding-bottom: 30px;
-      color: #f1f1f1;
-      text-transform: uppercase;
-      background-color: black;
-      width: 100%;
+      width: 180px;
+      height: auto;
       display: block;
     }
 
+    footer p {
+      margin: 0;
+    }
+
+    footer a {
+      color: #f3f4f6;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      padding: 6px 12px;
+      display: inline-block;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    #restoreBenchmarks {
+      background-color: transparent;
+      color: #f3f4f6;
+      border-color: #6b7280;
+    }
+
+    #restoreBenchmarks:hover:not(:disabled) {
+      background-color: #1f2937;
+    }
+
     /* Mobile Styles */
-    @media (max-width: 1000px) {
+    @media (max-width: 900px) {
+      h1 {
+        margin: 16px 16px 8px;
+        font-size: 1.75rem;
+      }
+
       .column {
         flex: 1 0 100%;
-        padding: 10px;
+        padding: 16px;
+      }
+
+      .collapsible-panel.show {
+        padding: 12px 14px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .controls-row button {
+        flex: 1;
+      }
+
+      #actionFeedback {
+        flex-basis: 100%;
+      }
+
+      footer img {
+        width: 150px;
       }
     }
   </style>
@@ -253,7 +400,11 @@
   <h1 id="title">Ewbank Grader</h1>
   <div class="container">
     <div class="column">
-      <div id="text">Grade sport climbs by breaking them down into small sections, or enter a single V-grade (like
+      <button type="button" class="collapsible" aria-expanded="false" aria-controls="text">
+        <span>How it works</span>
+        <span class="chevron" aria-hidden="true">&#9656;</span>
+      </button>
+      <div id="text" class="collapsible-panel">Grade sport climbs by breaking them down into small sections, or enter a single V-grade (like
         "V8") to convert it to Ewbank. This uses decimal grades and sets N.0 as the center of the grade band. 
         For example a 24.7 is a soft 25, 25.2 just becomes a hard 25 and 24.5 is a 24/25. 
         Enter strings like "25 N 25 G V6", Ewbank or V-grades separated by letters for
@@ -276,7 +427,7 @@
         <span>Calibration</span>
         <span class="chevron" aria-hidden="true">&#9656;</span>
       </button>
-      <div id="calibration">
+      <div id="calibration" class="collapsible-panel">
         <div>To calibrate this to a particular crag or style think about two climbs of the same grade stacked on top of
           each other. Consider what the combined grade would be with no rest (N) and also with a good rest (G).<br />
           Set N to be the no rest increase in grade, and G to be the good rest increase.<br />
@@ -304,9 +455,9 @@
     </div>
   </div>
   <footer>
-    <img src="chb-logo-white.svg" alt="chb logo" class="footer_list">
-    <button type="button" id="restoreBenchmarks" class="footer_list">Restore default benchmarks</button>
-    <p class="footer_list"><a href="tests.html" alt="Tests">Test Cases</a></p>
+    <img src="chb-logo-white.svg" alt="chb logo">
+    <button type="button" id="restoreBenchmarks">Restore default benchmarks</button>
+    <p><a href="tests.html">Test Cases</a></p>
   </footer>
   <script>
     (function () {
@@ -334,8 +485,7 @@
       const climbString = document.getElementById("input");
       const sliderOutputN = document.getElementById("sliderOutputN");
       const sliderOutputG = document.getElementById("sliderOutputG");
-      const collapsible = document.querySelector(".collapsible");
-      const calibrationPanel = document.getElementById("calibration");
+      const collapsibles = document.querySelectorAll(".collapsible");
       const resultContainer = document.getElementById("result");
       const output = document.getElementById("output");
       const validationHint = document.getElementById("validationHint");
@@ -661,6 +811,13 @@
         graphCtx.clearRect(0, 0, canvas.width, canvas.height);
       }
 
+      /**
+       * Renders the grade band bar chart with a marker for the given value.
+       *
+       * Scales segment, tick, and marker font sizes down on narrow viewports
+       * so labels remain legible on mobile screens. Returns nothing and is
+       * called by gradeIt and the debounced window resize handler.
+       */
       function updateGradeGraph(gradeValue) {
         const canvas = document.getElementById("gradeGraph");
         if (!canvas || !canvas.getContext) {
@@ -669,6 +826,10 @@
         const graphCtx = canvas.getContext("2d");
         const dpr = window.devicePixelRatio || 1;
         const logicalWidth = resultContainer ? resultContainer.clientWidth : 800;
+        const isCompact = logicalWidth < 480;
+        const labelFontSize = isCompact ? 12 : 16;
+        const markerFontSize = isCompact ? 16 : 20;
+        const markerEdgeMargin = isCompact ? 35 : 50;
 
         canvas.width = logicalWidth * dpr;
         canvas.height = CANVAS_HEIGHT * dpr;
@@ -712,7 +873,7 @@
           graphCtx.fillRect(startPixel, BAR_Y, width, BAR_HEIGHT);
 
           graphCtx.fillStyle = segment.labelColor;
-          graphCtx.font = "bold 16px 'Barlow', sans-serif";
+          graphCtx.font = "bold " + labelFontSize + "px 'Barlow', sans-serif";
           graphCtx.textAlign = "center";
           graphCtx.textBaseline = "middle";
           graphCtx.fillText(segment.label, centerX, BAR_Y + BAR_HEIGHT / 2);
@@ -738,7 +899,7 @@
             pixelX -= 2;
           }
 
-          graphCtx.font = "bold 16px 'Barlow', sans-serif";
+          graphCtx.font = "bold " + labelFontSize + "px 'Barlow', sans-serif";
           graphCtx.textAlign = textAlign;
           graphCtx.fillText(gradeLabel, pixelX, BAR_Y + BAR_HEIGHT + 10);
         };
@@ -763,14 +924,14 @@
         graphCtx.closePath();
 
         graphCtx.fillStyle = "#000000";
-        graphCtx.font = "bold 20px 'Barlow', sans-serif";
+        graphCtx.font = "bold " + markerFontSize + "px 'Barlow', sans-serif";
         graphCtx.textBaseline = "bottom";
 
         let labelX = markerX;
-        if (markerX < 50) {
+        if (markerX < markerEdgeMargin) {
           graphCtx.textAlign = "left";
           labelX = markerX + 5;
-        } else if (markerX > logicalWidth - 50) {
+        } else if (markerX > logicalWidth - markerEdgeMargin) {
           graphCtx.textAlign = "right";
           labelX = markerX - 5;
         } else {
@@ -832,6 +993,14 @@
         return rounded;
       }
 
+      /**
+       * Draws the calibration curve chart using Chart.js.
+       *
+       * Plots relative result grades across all four rest types for the
+       * current slider values, using a taller aspect ratio on narrow
+       * screens so the curves stay legible. Returns nothing and is called
+       * on load, slider updates, loading a saved climb, and viewport resize.
+       */
       function graphIt() {
         if (typeof Chart === "undefined" || !ctx) {
           return;
@@ -859,6 +1028,7 @@
           },
           options: {
             animation: false,
+            aspectRatio: window.innerWidth < 600 ? 1.2 : 2,
             scales: {
               x: {
                 type: "linear",
@@ -877,6 +1047,14 @@
         });
       }
 
+      /**
+       * Rebuilds the benchmarks and saved climbs list in the DOM.
+       *
+       * Renders each entry with a Load button, editable name input, and
+       * delete button on a flex row, with the climb string and grade details
+       * beneath it. Returns nothing and is called on load and whenever the
+       * saved list changes.
+       */
       function updateClimbList() {
         while (climbListUL.firstChild) {
           climbListUL.removeChild(climbListUL.firstChild);
@@ -895,12 +1073,13 @@
             ? Number(climb.grade).toFixed(2)
             : String(climb.grade);
           const climbText = document.createTextNode(
-            " " + climb.climbString + " = " + gradeDisplay + " [" + climb.sliderG + ".." + climb.sliderN + "]"
+            climb.climbString + " = " + gradeDisplay + " [" + climb.sliderG + ".." + climb.sliderN + "]"
           );
 
           const copyButton = document.createElement("button");
           copyButton.type = "button";
-          copyButton.textContent = "<";
+          copyButton.textContent = "Load";
+          copyButton.className = "load";
           copyButton.title = "Load climb into calculator";
           copyButton.setAttribute("aria-label", "Load climb into calculator");
           copyButton.addEventListener("click", function () {
@@ -914,7 +1093,7 @@
 
           const deleteButton = document.createElement("button");
           deleteButton.type = "button";
-          deleteButton.textContent = "X";
+          deleteButton.textContent = "\u00d7";
           deleteButton.title = "Delete climb";
           deleteButton.setAttribute("aria-label", "Delete climb");
           deleteButton.className = "delete";
@@ -924,13 +1103,17 @@
             updateClimbList();
           });
 
+          const climbRow = document.createElement("div");
+          climbRow.className = "climb-row";
+          climbRow.appendChild(copyButton);
+          climbRow.appendChild(nameInput);
+          climbRow.appendChild(deleteButton);
+
           const climbDetailsWrapper = document.createElement("div");
           climbDetailsWrapper.className = "climb-details";
           climbDetailsWrapper.appendChild(climbText);
-          climbDetailsWrapper.appendChild(deleteButton);
 
-          listItem.appendChild(copyButton);
-          listItem.appendChild(nameInput);
+          listItem.appendChild(climbRow);
           listItem.appendChild(climbDetailsWrapper);
 
           climbListUL.appendChild(listItem);
@@ -1002,10 +1185,15 @@
         graphIt();
       });
 
-      collapsible.addEventListener("click", function () {
-        const isOpen = calibrationPanel.classList.toggle("show");
-        this.classList.toggle("active", isOpen);
-        this.setAttribute("aria-expanded", String(isOpen));
+      collapsibles.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const panelId = this.getAttribute("aria-controls");
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (!panel) return;
+          const isOpen = panel.classList.toggle("show");
+          this.classList.toggle("active", isOpen);
+          this.setAttribute("aria-expanded", String(isOpen));
+        });
       });
 
       shareButton.addEventListener("click", function () {
@@ -1075,6 +1263,7 @@
           if (lastValidGrade !== null) {
             updateGradeGraph(lastValidGrade);
           }
+          graphIt();
         }, 100);
       });
 
